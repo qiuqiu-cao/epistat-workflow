@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "design": {
+    "stratum": "stratum",
+    "psu": "psu",
+    "weight": "wt",
+    "fpc": "fpc"
+  },
+  "domain": "domain",
+  "outcome": "value",
+  "missing": "rowwise observed outcome in domain",
+  "ci": "two-sided untruncated 95% Wald t, df = number of contributing stratum/PSU pairs minus contributing strata; Taylor ratio linearization under complete first-stage design",
+  "question": "在加州 API 学区一阶段整群样本中估计高中学校有观测值的 API 2000 年得分的加权均值。",
+  "unit": "API points",
+  "design_context": "one first-stage stratum, sampled school districts, FPC is number of population districts; use the supplied sample weights",
+  "dictionary": "domain=1 表示学校类型 H；value 为 api00 分数。wt 为 apiclus1 提供的 pw；fpc 为第一阶段总体学区数。观测单位为学校。"
+}

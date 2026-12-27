@@ -1,0 +1,6 @@
+MIT License (declared in skills/react-best-practices/SKILL.md and skills/composition-patterns/SKILL.md)
+
+Copyright (c) Vercel, Inc.
+Source: https://github.com/vercel-labs/agent-skills
+Pinned Commit: 5a37a6329fbad3666c3207392a6a7c0110e92efb
+Selected MIT-licensed subpaths: skills/react-best-practices, skills/composition-patterns

@@ -1,0 +1,23 @@
+{
+  "id": "auto-empirical-paper-workflow",
+  "repo": "brycewang-stanford/Paper-WorkFlow",
+  "commit": "2b9ad644554f4e38c0ea4af030e3a6e6f65658b9",
+  "downloaded_at": "2026-10-07T13:25:09.401650+00:00",
+  "archive_url": "https://codeload.github.com/brycewang-stanford/Paper-WorkFlow/zip/2b9ad644554f4e38c0ea4af030e3a6e6f65658b9",
+  "archive_sha256": "75419cfc77560ea48ebf64e4d10682cb1654b3902474bdc411bb192a6708df06",
+  "files": {
+    "LICENSE": "bad075617318f23249188e9f4561c8f5fa1a3e992d1e6c95a8740750aba98540",
+    "references/measurement-and-data-quality.md": "89a5861abff20856b1f0673b34b9fe245b1b18b6036fbf7262ecae24940ca471",
+    "templates/design_register.md": "2dbad6753d28b62d1973f81b7c46e0291a8935cf785de00926420ec8db20b27e",
+    "templates/evidence_ledger.md": "fa4bde5abf88068dbe604936f5497d2d5b7d9c847012559d3cbf41899735149b",
+    "templates/measurement_audit.md": "10365e23fe971caa6c32370c961b781a63427bfac4d4813d19928b4a88beebad",
+    "templates/sample_audit.md": "7c5f1994a86277157f1d5d9e24a12008d856ed90519148dccfc3241cc6662a92"
+  },
+  "skill_file_count": 0,
+  "unmaterialized_submodules": [],
+  "execution_mode": "passive_source",
+  "materialized_symlinks": [],
+  "retention": "curated",
+  "curated_at": "2026-10-07T14:15:19.658712+00:00",
+  "curated_archive_sha256": "bba433c08efbd00acc97754cd2dad47a0be7294de99ebf286078c576073750e5"
+}

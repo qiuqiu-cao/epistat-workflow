@@ -1,0 +1,41 @@
+{
+  "id": "academic-research",
+  "repo": "Imbad0202/academic-research-skills",
+  "commit": "6ab4b03bf70a118a1b3ee7f3263ed9f19031061b",
+  "downloaded_at": "2026-10-07T13:01:34.215211+00:00",
+  "archive_url": "https://codeload.github.com/Imbad0202/academic-research-skills/zip/6ab4b03bf70a118a1b3ee7f3263ed9f19031061b",
+  "archive_sha256": "e5946200fa6740348375d75cfaaba1ee7a47bb79290816d51e8541a250251e0d",
+  "files": {},
+  "skill_file_count": 0,
+  "unmaterialized_submodules": [],
+  "execution_mode": "passive_source",
+  "materialized_symlinks": [
+    {
+      "path": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/skills/academic-paper",
+      "target": "../academic-paper",
+      "resolved": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/academic-paper"
+    },
+    {
+      "path": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/skills/academic-paper-reviewer",
+      "target": "../academic-paper-reviewer",
+      "resolved": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/academic-paper-reviewer"
+    },
+    {
+      "path": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/skills/academic-pipeline",
+      "target": "../academic-pipeline",
+      "resolved": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/academic-pipeline"
+    },
+    {
+      "path": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/skills/deep-research",
+      "target": "../deep-research",
+      "resolved": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/deep-research"
+    },
+    {
+      "path": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/skills/sr-screener",
+      "target": "../sr-screener",
+      "resolved": "academic-research-skills-6ab4b03bf70a118a1b3ee7f3263ed9f19031061b/sr-screener"
+    }
+  ],
+  "retention": "provenance_only",
+  "curated_at": "2026-10-07T14:15:19.113674+00:00"
+}

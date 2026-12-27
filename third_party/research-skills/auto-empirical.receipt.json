@@ -1,0 +1,34 @@
+{
+  "id": "auto-empirical",
+  "repo": "brycewang-stanford/Auto-Empirical-Research-Skills",
+  "commit": "9fa87d86e34d6c9a1c7cdb0db755c83c780537a0",
+  "downloaded_at": "2026-10-07T13:15:56.906116+00:00",
+  "archive_url": "https://codeload.github.com/brycewang-stanford/Auto-Empirical-Research-Skills/zip/9fa87d86e34d6c9a1c7cdb0db755c83c780537a0",
+  "archive_sha256": "78283e979c38406d4f6de04c928a9af457fb7dd2446fc05930d64c8769563fc9",
+  "files": {
+    "LICENSE": "22401c14e67fc2f4b5bc4987a5ee367e52e833066901b94ad798d46eaf7917f8",
+    "docs/LICENSE_AUDIT.md": "d8536282b7ad3366ae52c516f6fa2226f05189b8c373b23b3f81e97c7cec2e23",
+    "skills/00.3-Full-empirical-analysis-skill_R/README.md": "d116aa9b883d81574588411bbc7391b968c9b6d2385f0da5aa2bc653e5d77ef2",
+    "skills/00.3-Full-empirical-analysis-skill_R/SKILL.md": "0415427e2b984570301f5435dde7245c5a6234e830d8bede8a82f2c3dfa4f54c",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/01-data-cleaning.md": "ebcfd31cba81c740dd8d06bd526d70a86a3b07dcaaf145a3686e41b338d1f898",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/02-data-transformation.md": "bc7b7ca5e64f41992fab9cecb59daced0345f2712bd3d0b3c99c88b53a5e05bb",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/03-descriptive-stats.md": "7710d6e8dfcc42afcab8d9f6289518eb9be4c56eb4727c7836801433123b61ed",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/04-statistical-tests.md": "c33148c8dc4eac2e52a564de68f9e25913f3bc940d42aac3409f520933344c62",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/05-modeling.md": "b07a65181fe8c19cb1827a9921661256197eddf1d4df55993eae3e0569136e06",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/06-robustness.md": "b6976dad3186cb89897034b5de2195860a3d4f11a212f444c164ffdd1ab47ba6",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/07-further-analysis.md": "086336dcbc109b832791e948ddad7b29467b71cd3a5dc09efe14e59a3efb1557",
+    "skills/00.3-Full-empirical-analysis-skill_R/references/08-tables-plots.md": "7c9310e36932df2fe1cefb7f71fa355531c25528b96daeafab6121fe815ece09"
+  },
+  "skill_file_count": 1,
+  "unmaterialized_submodules": [
+    {
+      "path": "skills/69-Paper-WorkFlow",
+      "url": "https://github.com/brycewang-stanford/Paper-WorkFlow.git"
+    }
+  ],
+  "execution_mode": "passive_source",
+  "materialized_symlinks": [],
+  "retention": "curated",
+  "curated_at": "2026-10-07T14:15:19.536224+00:00",
+  "curated_archive_sha256": "e0753fee5d4b9e58b66776999af8580c1ab58eb0b8bfd0a29386468191f0121f"
+}

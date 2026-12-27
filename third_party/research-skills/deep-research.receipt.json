@@ -1,0 +1,21 @@
+{
+  "id": "deep-research",
+  "repo": "Weizhena/Deep-Research-skills",
+  "commit": "6ce38f60e3f8b22502c29873f96503a4e0c5addb",
+  "downloaded_at": "2026-10-07T13:17:39.376903+00:00",
+  "archive_url": "https://codeload.github.com/Weizhena/Deep-Research-skills/zip/6ce38f60e3f8b22502c29873f96503a4e0c5addb",
+  "archive_sha256": "c67e1246ffa2c1906ea6fa61c73522c97fbe9c0e66d328b4a9f3c17afed6892e",
+  "files": {
+    "LICENSE": "1883a89d5fe9b87f5137eb7f2755df95a95c6c75aaf8eb1d9eec2cb794471c72",
+    "skills/research-codex-zh/research-deep/SKILL.md": "8fcc496fb1af291d30a9aa70e005f33cfbe08c8fff1942fb50ff7c9979d532cb",
+    "skills/research-codex-zh/research-report/SKILL.md": "3f338b814cda64564170b821eb9d9f597126639d8330b0d9b43dff9fbcbb945b",
+    "skills/research-codex-zh/research/SKILL.md": "575073c5483454245d6c29ef8f12c77a0831b5d9eec0e98631129db1a6425671"
+  },
+  "skill_file_count": 3,
+  "unmaterialized_submodules": [],
+  "execution_mode": "passive_source",
+  "materialized_symlinks": [],
+  "retention": "curated",
+  "curated_at": "2026-10-07T14:15:19.644995+00:00",
+  "curated_archive_sha256": "fa00a7b4811e594188ddd65897796bc5d7c7ff306198b2f1fb1a4c235793d044"
+}

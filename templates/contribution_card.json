@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "scientific_review_status": "UNVERIFIED",
+  "execution_status": "planned",
+  "contributions": [
+    {
+      "id": "C1",
+      "public_health_significance": null,
+      "estimand": null,
+      "limitation": null,
+      "suspected_cause": null,
+      "design_principle": null,
+      "method_definition": null,
+      "closest_competitors": [],
+      "decisive_experiment": null,
+      "falsifier": null,
+      "boundaries": [],
+      "evidence_state": "UNKNOWN",
+      "evidence": [],
+      "unresolved": ["Template only; no candidate has been researched"]
+    }
+  ]
+}

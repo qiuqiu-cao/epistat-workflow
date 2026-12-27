@@ -1,0 +1,24 @@
+{
+  "skill_name": "ccfa-skills",
+  "upstreams": [
+    {
+      "repo": "https://github.com/mikubaka88/CCFA-Skills",
+      "commit_sha": "d5b507e7c1521c5da477df094fc5e57a6c7a37bb",
+      "commit_date": "2026-12-13T14:42:48Z",
+      "license": "MIT",
+      "modules": [
+        "ccf-idea-optimizer",
+        "ccf-idea-reviewer",
+        "ccf-experiment-designer",
+        "ccf-paper-to-exemplar",
+        "ccf-integrity-auditor",
+        "ccf-paper-reviewer"
+      ]
+    }
+  ],
+  "installed_files_sha256": {
+    "LICENSE-CCFA-MIT.txt": "1ac138d752fc345d61c5790df57caed3487e4d66d59879d6bd60272765d087d2",
+    "SKILL.md": "1ddf62315c791dbf77dbf11d3d68c295b7281a157e9b7cfcc8e60a6bce3f93e3"
+  },
+  "source_receipt": "third_party/research-skills/ccfa.receipt.json"
+}

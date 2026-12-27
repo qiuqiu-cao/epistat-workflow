@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "registry_kind": "bounded_local_skill_advisor",
+  "recorded_date": "2026-11-23",
+  "scope": "Explicit fact suggestions for installed skills; no automatic execution or private-data transfer",
+  "scientific_review_status": "UNVERIFIED",
+  "skills": [
+    {
+      "id": "reference-audit-skill",
+      "fact": "citation_verification",
+      "stages": [
+        "literature",
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "reference-audit-skill/SKILL.md",
+      "expected_sha256": "236e822550d70c422b8b4cf984a1e19a7cd5f6de1eccc672fc9852075769464e",
+      "purpose": "核验文献身份、原文位置与论断支持。",
+      "planned_output": "逐条建立DOI/PMID、来源位置及阅读范围清单。",
+      "boundary": "元数据与全文、阅读和论断支持分开；来源不可得时保留缺口。",
+      "deduplication": "与既有nature-ref-verifier择互补条目，不重复整轮查验。",
+      "role": "complementary"
+    },
+    {
+      "id": "reporting-guideline-skill",
+      "fact": "reporting_guidelines",
+      "stages": [
+        "protocol",
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "reporting-guideline-skill/SKILL.md",
+      "expected_sha256": "f7e5090dcd636fa8bf6e8d7957d70a3f200d26a4fb1f04d59d10acfbe13b487e",
+      "purpose": "按真实研究设计选择报告规范。",
+      "planned_output": "建立条目级完成、缺失及修正建议表。",
+      "boundary": "区分报告缺项与研究设计缺陷；不以填表认定合规。",
+      "deduplication": "只挑适用规范，不覆盖研究方案审查。",
+      "role": "complementary"
+    },
+    {
+      "id": "statistics-review-skill",
+      "fact": "statistics_review",
+      "stages": [
+        "experiment",
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "statistics-review-skill/SKILL.md",
+      "expected_sha256": "3cef4903eeff5323548e91d71ddc13c3b95239c7f8d1db8d0d73429fc3d23c21",
+      "purpose": "核查分母、表格数字与统计一致性。",
+      "planned_output": "对结果文件中的关键计数与分母独立复算，登记差异。",
+      "boundary": "复杂抽样必须保留权重、层、PSU、有限设计自由度；不得默认独立观测。",
+      "deduplication": "互补既有统计审阅，聚焦具体数字与分母。",
+      "role": "complementary"
+    },
+    {
+      "id": "cnki-literature-review-skill",
+      "fact": "chinese_literature",
+      "stages": [
+        "literature"
+      ],
+      "relative_skill_path": "cnki-literature-review-skill/SKILL.md",
+      "expected_sha256": "00cad010873d84537772483e34bb91a90d9668d83c642d0fad57d986950672db",
+      "purpose": "形成中文文献检索与证据核验方案。",
+      "planned_output": "记录真实检索式、获取状态、题录及论断位置。",
+      "boundary": "CNKI不可用则记录未执行与缺口，不捏造记录或期刊收录。",
+      "deduplication": "仅在需要中文文献时使用，避免重复英文检索。",
+      "role": "complementary"
+    },
+    {
+      "id": "chinese-journal-targeting-skill",
+      "fact": "journal_targeting",
+      "stages": [
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "chinese-journal-targeting-skill/SKILL.md",
+      "expected_sha256": "7810c0ad32a99089d109d096a41d3335683e15a4d314f399ce8f0dad603d01d3",
+      "purpose": "比较中文期刊与稿件范围、研究类型匹配。",
+      "planned_output": "形成有来源与核验日期的候选期刊比较。",
+      "boundary": "收录、费用和投稿要求可能变化，须按实际需求查证；不自动投稿。",
+      "deduplication": "不替代期刊格式和提交清单。",
+      "role": "complementary"
+    },
+    {
+      "id": "academic-polishing-skill",
+      "fact": "academic_polishing",
+      "stages": [
+        "writing"
+      ],
+      "relative_skill_path": "academic-polishing-skill/SKILL.md",
+      "expected_sha256": "7f8758e672f803f7cca757f1558b4a1099aedab8be98a172fe9f425d42ef4bce",
+      "purpose": "润色医学与公共卫生论文表达。",
+      "planned_output": "保留事实和引用的修订稿及修改记录。",
+      "boundary": "不改变研究设计、统计含义、数值、引用或不确定性。",
+      "deduplication": "仅做语言问题，不重复论文结构或全文写作。",
+      "role": "complementary"
+    },
+    {
+      "id": "table-formatting-skill",
+      "fact": "table_formatting",
+      "stages": [
+        "figures",
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "table-formatting-skill/SKILL.md",
+      "expected_sha256": "c21e0947b52b3469a361ab79c0b5185765f411d3c03a94a92d4ab16c27b5f8f0",
+      "purpose": "核验并整理医学论文表格。",
+      "planned_output": "绑定原始结果、检查分母与表注并生成规范表。",
+      "boundary": "不能为排版静默更改数字；Word视觉验收另行执行。",
+      "deduplication": "与statistics-review分工：前者表结构，后者统计复核。",
+      "role": "complementary"
+    },
+    {
+      "id": "scientific-visualization",
+      "fact": "publication_figures",
+      "stages": [
+        "figures"
+      ],
+      "relative_skill_path": "scientific-visualization/SKILL.md",
+      "expected_sha256": "aa862d5ad6a8cb191e9f8515b0d88c7e89a097a55d52fed9dd674353cc5d4939",
+      "purpose": "根据真实结果制作可审计的发表图。",
+      "planned_output": "记录数据和绘图代码指纹、图例单位和视觉核验。",
+      "boundary": "只用本地代码与实际结果；不调用图片API或虚构误差线。",
+      "deduplication": "仅处理量化图，概念示意依项目本地规则。",
+      "role": "complementary"
+    },
+    {
+      "id": "jupyter-notebook",
+      "fact": "notebook",
+      "stages": [
+        "experiment"
+      ],
+      "relative_skill_path": "jupyter-notebook/SKILL.md",
+      "expected_sha256": "62f102e8554b25716dccef0ffab4572d4e3eaf05ccc76562d33a065bc9c521fb",
+      "purpose": "制作或审计可复现Notebook。",
+      "planned_output": "绑定输入和运行环境，记录代码单元实际执行结果。",
+      "boundary": "Notebook不替代R统计推断或方案审核；默认不上传私有数据。",
+      "deduplication": "只在明确需要Notebook时调用，不为普通脚本强制生成。",
+      "role": "complementary"
+    },
+    {
+      "id": "citation-format-skill",
+      "fact": "citation_formatting",
+      "stages": [
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "citation-format-skill/SKILL.md",
+      "expected_sha256": "3b34ba598401b38650c480181324947c923be4b43bc04d21cb032744d1c02e8e",
+      "purpose": "规范文内引用及参考文献格式。",
+      "planned_output": "按指定样式输出引用顺序与格式差异表。",
+      "boundary": "先核验元数据与来源；格式正确不等于论断受支持。",
+      "deduplication": "仅解决格式，不重复做全文查证。",
+      "role": "complementary"
+    },
+    {
+      "id": "citation-check-skill",
+      "fact": "claim_verification",
+      "stages": [
+        "review"
+      ],
+      "relative_skill_path": "citation-check-skill/SKILL.md",
+      "expected_sha256": "2a4506f4eecc00891aa4888d9d331d52c4999931b4ead977df1126cabece9804",
+      "purpose": "核对报告中具体论断与来源。",
+      "planned_output": "逐条记录可核验来源、位置、支持范围与缺口。",
+      "boundary": "只用已授权公开检索或本地材料，不外传私有数据。日期缺失保持未知，不推定最近年份；不机械采用统一±10%约数阈值；合理四舍五入和等值单位换算按精度与原文语境核对，不一律判错；来源冲突须核对范围和原文，不仅凭较新解决。引用身份、搜索命中或格式正确不等于论断受支持。",
+      "deduplication": "与reference-audit按身份和论断分工，避免双重完整检查。",
+      "role": "complementary"
+    },
+    {
+      "id": "submission-checklist-skill",
+      "fact": "submission_checklist",
+      "stages": [
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "submission-checklist-skill/SKILL.md",
+      "expected_sha256": "92a06ab34c44166c47739cd953640eba6923f44a245555978a9e2896035823b5",
+      "purpose": "按目标期刊要求检查投稿材料。",
+      "planned_output": "形成逐项状态及未解决问题清单。",
+      "boundary": "不自动投稿、联系他人或声称伦理等未知信息已确认。",
+      "deduplication": "仅在明确准备投稿材料时使用，不改变研究结果。",
+      "role": "complementary"
+    },
+    {
+      "id": "ppt-effects",
+      "fact": "academic_presentation",
+      "skill_scope": "project",
+      "stages": [
+        "figures",
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "ppt-effects/SKILL.md",
+      "expected_sha256": "383dfe75e1a160cc85f0d6622ee88e7d397263cfbc403f68c868a96321d50e97",
+      "purpose": "基于已审查的结果与引用清单制作学术导航/动效汇报PPT并执行无头逐页渲染。",
+      "planned_output": "生成可编辑学术PPTX、无头渲染逐页PNG与对照图并保留SHA-256记录。",
+      "boundary": "汇报中的数字与引用须绑定经独立内容审查的清单与运行文件；渲染成功不等于视觉验收通过，须逐页人工/代理检查后登记。",
+      "deduplication": "补充汇报版式、学术配色与平滑切换，不替代量化统计图生成或研究内容审查。",
+      "role": "complementary"
+    },
+    {
+      "id": "academic-paper-craft",
+      "fact": "peer_review_rebuttal",
+      "skill_scope": "project",
+      "stages": [
+        "writing",
+        "review"
+      ],
+      "relative_skill_path": "academic-paper-craft/SKILL.md",
+      "expected_sha256": "04997924f4aea5d36f446a8e666dfcde0c8989395e5acbf420c14100e7b0547d",
+      "purpose": "执行学术论文去AI味精修、基金文本打磨、段落论断与证据校准，以及同行评审意见逐条拆解与返修回复。",
+      "planned_output": "输出保留原数字与引用的精修稿与修改要点，或原子化审稿意见分类表、补实验优先级清单与Direct Answer->Evidence->Edit逐条回复。",
+      "boundary": "严禁篡改估计值、CI、p值、分母、自由度、MCSE或引用键；绝不把关联写成因果或用于规避期刊AI披露；无数据支撑的审稿要求归类为边界限定而不伪造补算。",
+      "deduplication": "与academic-polishing-skill分工：本技能专攻去AI味/动词校准、基金本子语域与同行评审逐条返修，不重复做常规语病润色，也不替代epistat-research的研究方案审核、R统计推断或全文证据核验。",
+      "role": "complementary"
+    }
+  ]
+}

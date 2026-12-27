@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "github-guide-review",
+  "attempt_id": "attempt-001-c2e604766df1",
+  "reviewer": "/root/final_review",
+  "context": "independent",
+  "reviewed_at": "2026-10-07T19:03:28.500471+00:00",
+  "decision": "accept",
+  "checks": [
+    {
+      "criterion": "Guide commands and stated practical effects match executed evidence",
+      "passed": true,
+      "evidence": "完整阅读两版正式指南及接受报告，核对当前 CLI 参数。初稿 PubMed 示例范围提示不够明确，正式返修已解决；实际 34 条、3 页/1 EFetch、demo 诊断、三种 CSL、8 项正反例和 557 测试与接受证据匹配。没有再次执行网络示例或旧测试。"
+    },
+    {
+      "criterion": "Source inventory, editions and unexecuted research boundaries are accurate",
+      "passed": true,
+      "evidence": "13 份精选副本共 904 唯一原件/9,452,016 字节；GB/T 7714—2015 与实际 CSL 文件/标题一致，Pandoc tag 与保存的原 API 相符。主用/条件辅助通过唯一原生入口按任务选择。明确未执行示例、计划状态、formal/全文/创新/视觉验收缺口。"
+    }
+  ],
+  "guide_candidate": {
+    "path": "D:\\Documents\\ChatGPT\\流行病与卫生统计学论文\\workflow\\tasks\\github-usage-guide\\attempt-002-7be001ce3b32\\outputs\\github_skills_tools.md",
+    "sha256": "8d7171972393ea05740a9602d2291869f970f5a1167f3f1071630b259f387ea8",
+    "target": "docs/github_skills_tools.md"
+  },
+  "findings": [
+    {
+      "id": "G001",
+      "severity": "important_scope",
+      "status": "resolved",
+      "location": "使用段落中的 PubMed 调用示例及 34 条实际检索描述",
+      "observation": "示例仅为 multiple imputation AND complex survey；实际保存的 34 条检索还包含 survey weights 的 OR 与 2020–2026 日期区间。",
+      "consequence": "读者可能将 34 条已完成试用误解为该不同示例检索式已被完整执行。",
+      "remedy": "第二版添加未执行示例、34 条实际检索式包含的 OR/日期区间说明；原稿与原输入均原样保留。"
+    },
+    {
+      "id": "G002",
+      "severity": "minor_precision",
+      "status": "resolved",
+      "location": "notebook 说明的“运行原件变化时它会拒绝相应检查”",
+      "observation": "已验收的 cells 绑定的是 Notebook 生成时 CSV 的 SHA-256。",
+      "consequence": "原说法没有说明拒绝发生在生成之后重新运行保存的检查时。",
+      "remedy": "第二版明确“生成后/CSV变化/重放保存cells”的时序，与已测试哈希检查相符。"
+    }
+  ],
+  "evidence": {
+    "record": "D:\\Documents\\ChatGPT\\流行病与卫生统计学论文\\workflow\\tasks\\github-guide-review\\attempt-001-c2e604766df1\\outputs\\guide_checks_attempt002.json",
+    "sha256": "529e159052319aec44d0e662452d3e41856aaab3b414375db5101bebd25914a4",
+    "prior_review": "D:\\Documents\\ChatGPT\\流行病与卫生统计学论文\\workflow\\tasks\\github-guide-review\\attempt-001-c2e604766df1\\outputs\\review-github-usage-guide.json",
+    "prior_review_sha256": "e512c25b150b944fef19b9328f1e1504192637f34da5c29ad218cc152c54f134",
+    "diff": "D:\\Documents\\ChatGPT\\流行病与卫生统计学论文\\workflow\\tasks\\github-guide-review\\attempt-001-c2e604766df1\\outputs\\guide_revision.diff",
+    "diff_sha256": "01ba9e6f6eb1d9a456a7d00350ee6fad0b94f6d6175d6bbeca3960603013703e"
+  },
+  "method": "采用此前实际阅读的 epistat-research 与 scientific-critical-thinking 的主张界定、证据定位、适用范围和比例批评方法；此次实际用于指南核对，不进行临床 GRADE/ROB。",
+  "gaps": [
+    "说明性文本修订，不需要新查询、代码改动或重复已通过的测试。",
+    "最终全体方法配置冻结与升级终验尚由原独立验收任务承担；指南通过不提升 formal、创新、全文支持或 Word/PPT 视觉状态。"
+  ],
+  "formal_review_effect": "none",
+  "scientific_approval": "not_automatically_determined"
+}

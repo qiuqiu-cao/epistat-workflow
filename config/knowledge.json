@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "python": ".venv-knowledge/Scripts/python.exe",
+  "model_path": ".models/multilingual-e5-small",
+  "model_id": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "dimensions": 384,
+  "chunk_tokens": 384,
+  "overlap": 64,
+  "device": "cpu"
+}

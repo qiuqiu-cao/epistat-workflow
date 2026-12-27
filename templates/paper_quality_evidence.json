@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "scientific_review_status": "UNVERIFIED",
+  "execution_status": "planned",
+  "evaluations": [
+    {
+      "id": "Q1",
+      "criterion": "Contribution matches the closest competing method and the study's evidence",
+      "verdict": "unverified",
+      "consequence": "Scientific readiness has not been established",
+      "evidence": [],
+      "unresolved": ["Template only; actual sources, results and review must be recorded"],
+      "revisions": []
+    }
+  ]
+}

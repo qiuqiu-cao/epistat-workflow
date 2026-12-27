@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-11-22",
+  "native_entry": ".agents/skills/epistat-research/SKILL.md",
+  "packet_status": "planned",
+  "capabilities": {
+    "literature-search": {
+      "title": "文献检索",
+      "stage": "literature",
+      "conditions": [
+        "citation-api-audit"
+      ],
+      "purpose": "保存查询、分页、原始响应与命中对账，结合原有 PubMed/Crossref 和 Codex 检索。",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat.pubmed_batch --query \"{query}\" --output \"{new_directory}\" --page-size 15 --max-records 1000"
+      ],
+      "boundary": "总命中、用户上限、10000窗口和实际元数据数分开；元数据检索不等于阅读全文。"
+    },
+    "literature-summary": {
+      "title": "文献总结",
+      "stage": "literature",
+      "conditions": [
+        "critical-appraisal"
+      ],
+      "purpose": "从实际原文提取设计、样本、结果、局限和可迁移要素，绑定段落/页面。",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat context {study} --help"
+      ],
+      "boundary": "摘要与片段总结必须标明阅读范围；可靠性判断需适配调查研究，不能自动给出全文支持状态。"
+    },
+    "protocol-design": {
+      "title": "方案设计",
+      "stage": "protocol",
+      "conditions": [],
+      "purpose": "用已保留实验设计/功效和测量审计方法明确总体、目标量、抽样、缺失机制和验证。",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat plan-review --help"
+      ],
+      "boundary": "正式方案仍需项目审核；下载技能或导出计划不能代替方案设计。"
+    },
+    "code-generation": {
+      "title": "代码生成",
+      "stage": "experiment",
+      "conditions": [
+        "notebook-audit"
+      ],
+      "purpose": "Codex生成与R统计核心一致的可复现代码；Notebook只审计已完成演示运行。",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat.github_tools notebook {study} --run {run_id} --output workflow/pilots/{new_name}"
+      ],
+      "boundary": "不能用通用独立观测模板替代复杂抽样；生成的诊断cells与Jupyter内核验证分开记录。"
+    },
+    "experiment-execution": {
+      "title": "实验执行",
+      "stage": "experiment",
+      "conditions": [],
+      "purpose": "保持 Python 编排、R survey/mice/mitools执行、失败计入分母和实际运行记录。",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat simulate --help"
+      ],
+      "boundary": "smoke/demo为演示，正式运行须formal配置和方案审核。"
+    },
+    "result-analysis": {
+      "title": "结果分析",
+      "stage": "experiment",
+      "conditions": [
+        "data-quality"
+      ],
+      "purpose": "增加本地CSV缺失值/字段诊断，并结合现有设计方差、MI与Monte Carlo误差分析。",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat.github_tools profile {study} --input {study_relative_csv} --output workflow/pilots/{new_name}"
+      ],
+      "boundary": "EDA为有界无权描述；不能据此判断MAR或得出因果结论。"
+    },
+    "writing": {
+      "title": "写作",
+      "stage": "writing",
+      "conditions": [],
+      "purpose": "GPT 整理写作证据，核对主比较、竞争解释、反例与外推边界。用户用 Gemini 撰写和修改论文。",
+      "workflow_reference": ".agents/skills/epistat-research/references/manuscript.md",
+      "templates": ["templates/manuscript_example.md"],
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat manuscript plan --design {design}",
+        ".venv/Scripts/python.exe -m epistat manuscript evidence {study}",
+        ".venv/Scripts/python.exe -m epistat manuscript diagnose studies/{study}/manuscript/paper.md --design {design}",
+        ".venv/Scripts/python.exe -m epistat manuscript prepare {study} --design {design} --bindings manuscript/bindings.json --primary {primary_ids} --write"
+      ],
+      "boundary": "检查器验证登记内容的内部一致性，仍需核对实际结果和原文；正文科学结论不自动通过。"
+    },
+    "formatting": {
+      "title": "排版",
+      "stage": "writing",
+      "conditions": [
+        "citation-formatting"
+      ],
+      "purpose": "提供本地Pandoc/CSL参考文献排版，并将经独立内容审查与SHA-256绑定的研究清单导出为Word或ppt-effects学术导航/动效PPT，配合LibreOffice+Poppler无头逐页渲染。",
+      "workflow_reference": ".agents/skills/ppt-effects/SKILL.md",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat.github_tools bibliography {study} --input manuscript/export_manifest.json --style vancouver --output exports/{new_name}",
+        ".venv/Scripts/python.exe -m epistat export {study} --format pptx --input manuscript/export_manifest.json --ppt-template academic0 --ppt-palette academic-blue",
+        ".venv/Scripts/python.exe -m epistat export {study} --format pptx --input manuscript/export_manifest.json --ppt-template nav1 --ppt-palette academic-blue"
+      ],
+      "boundary": "三种CSL样式只完成参考文献格式；Word与ppt-effects学术PPT渲染成功仍保持generated_unverified，须逐页检查渲染图并调用register_visual_review后方可验收。"
+    },
+    "idea-development": {
+      "title": "选题发展",
+      "stage": "idea",
+      "conditions": [],
+      "purpose": "围绕当前问题判断可证伪性，按需发散、比较和使用选题卡。判断创新时核查重叠证据，立项后保留多源雷达、锚点滚雪球与 v2 轮次归档。",
+      "boundary": "思考卡、雷达快查、滚雪球、本地相似度与路由不能证明创新；正式立项时 research_ideas.py validate 校验 idea_cycle.json，research_capabilities.py check 校验 contribution_card.json；禁用不透明LLM新颖性打分。",
+      "templates": [
+        "templates/idea_card.md",
+        "templates/contribution_card.json",
+        "templates/idea_cycle.json"
+      ],
+      "workflow_reference": ".agents/skills/epistat-research/references/idea_discovery.md",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat radar quick --query \"{english_method_query}\" --as-of YYYY-MM-DD",
+        ".venv/Scripts/python.exe -m epistat radar scan --query \"{query}\" --as-of YYYY-MM-DD --output studies/{study}/literature/{new_scan}",
+        ".venv/Scripts/python.exe -m epistat radar snowball --doi \"{anchor_doi}\" --as-of YYYY-MM-DD --output studies/{study}/literature/{new_snowball}",
+        ".venv/Scripts/python.exe -m epistat radar query-plan --query \"{query}\" --as-of YYYY-MM-DD --output studies/{study}/literature/{new_plan}",
+        ".venv/Scripts/python.exe scripts/research_ideas.py prepare --study {study} --name {cycle_name} --as-of YYYY-MM-DD",
+        ".venv/Scripts/python.exe scripts/research_capabilities.py check --capability idea-development --input {contribution_card_json}",
+        ".venv/Scripts/python.exe scripts/evidence_snapshot.py create --study {study} --selection {selection_json}"
+      ]
+    },
+    "innovation-audit": {
+      "title": "创新核验",
+      "stage": "idea",
+      "conditions": [],
+      "purpose": "跨已发表、预印本、临床/OSF/NIH在研项目、GitHub/R-universe代码与本地历史研究做分面冲突与撞车风险核查，检验替代解释并记录非冲突残差。",
+      "boundary": "检索未命中或低相似度不是新颖性证明；高撞车风险、直接冲突或失败检索不能计入通过；research_capabilities.py check 校验 innovation-audit JSON，research_ideas.py validate 校验 v2 cycle。",
+      "templates": [
+        "templates/innovation_evidence_matrix.csv"
+      ],
+      "workflow_reference": ".agents/skills/epistat-research/references/research_quality.md",
+      "commands": [
+        ".venv/Scripts/python.exe -m epistat radar check-overlap --candidates {cycle_or_pool_json} --scan {scan_dir} --semantic --output studies/{study}/reports/{new_overlap}",
+        ".venv/Scripts/python.exe scripts/research_ideas.py validate --study {study} --input {completed_cycle_json}",
+        ".venv/Scripts/python.exe scripts/research_capabilities.py check --capability innovation-audit --input {innovation_audit_json}",
+        ".venv/Scripts/python.exe scripts/evidence_snapshot.py create --study {study} --selection {selection_json}"
+      ]
+    },
+    "paper-quality": {
+      "title": "论文质量",
+      "stage": "review",
+      "conditions": [],
+      "purpose": "逐项核对贡献、推导、实验、数字、引用、写作和版式并登记证据、返修及未解决问题。",
+      "boundary": "质量须逐项有证据，内部同家族审查保持暂定保证；不自动给分、投稿或发布。",
+      "templates": [
+        "templates/paper_quality_evidence.json"
+      ],
+      "workflow_reference": ".agents/skills/epistat-research/references/research_quality.md",
+      "commands": [
+        ".venv/Scripts/python.exe scripts/research_capabilities.py check --capability paper-quality --input {artifact_json}",
+        ".venv/Scripts/python.exe scripts/evidence_snapshot.py create --study {study} --selection {selection_json}"
+      ]
+    }
+  }
+}

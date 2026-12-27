@@ -1,0 +1,22 @@
+{
+  "skill_name": "open-kimi-ppt",
+  "version": "1.3.0",
+  "upstream_lineage": {
+    "original_author_repo": "https://github.com/Binaryify/open-kimi-ppt-skill (cleared due to Kimi frontend copyright)",
+    "fetched_mirror_repo": "https://github.com/jinwyp/open-ppt-skill",
+    "pinned_commit": "07eeaadcb04c",
+    "archive_sha256": "8e778dde5c3810b14220249c00da619bc23dea66e6b51e22e1f57aacaee78955",
+    "upstream_skill_md_sha256": "73069a31f5ad2baeb2105ad9d864ed495b0f05eae6b36f2ac6f3345fab0747ca"
+  },
+  "license_and_asset_audit": {
+    "wrapper_scripts_license": "MIT",
+    "bundled_editor_and_wasm": "editor/neo-ppt/ & pptd_wasm_bg.wasm are unofficial mirrored/patched Moonshot AI Kimi web-editor assets without upstream redistribution grant.",
+    "workspace_usage_boundary": "Strictly 100% local offline execution (--no-sign, 127.0.0.1 editor) for personal research, PPTD reverse analysis, and interactive layout prototyping. Formal academic publications and competition submissions must use clean-license ppt-effects or ppt-master (MIT)."
+  },
+  "workspace_adaptations": [
+    "Disabled auto `pip install --user` and `npm install -g` in scripts/export_pptx.py to protect system/venv isolation.",
+    "Wired config/tool_runtime.json Node.js v24 + Document Python + .tools/doc-pydeps/yaml in export_pptx.py and export-pptd.mjs (fixing Windows python3 Store-stub failure).",
+    "Added scripts/pptx_to_pptd.py for pure offline CLI .pptx -> .pptd (v2) reverse decompilation.",
+    "Added scripts/render_qa_headless.py using LibreOfficePortable + Poppler pdftoppm for zero-Chrome headless visual QA."
+  ]
+}

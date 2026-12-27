@@ -1,0 +1,60 @@
+{
+  "weights": {
+    "population_n": 297,
+    "sample_n": 135,
+    "sum_weights": 297,
+    "sampled_psus": [4, 5, 6],
+    "inclusion_probability": [0.36363636363636365, 0.45454545454545453, 0.54545454545454541]
+  },
+  "finite_truth": {
+    "production": 1.1252914237253071,
+    "reference": 1.1252914237253084,
+    "generating_coefficient": 0.69999999999999996
+  },
+  "design_variance": {
+    "production_q": 0.85655411511776702,
+    "reference_q": 0.85655411511776847,
+    "production_variance": 0.0062514527986440669,
+    "reference_variance": 0.0062514527986440773,
+    "finite_design_df": 9
+  },
+  "domain": {
+    "n": 95,
+    "production_variance": 0.010217633915474079,
+    "reference_variance": 0.010217633915474136,
+    "zero_domain_psu_preserved": true
+  },
+  "mi": {
+    "q": 0.75950087527033716,
+    "reference_q": 0.75950087527033683,
+    "variance": 0.006399695989978393,
+    "reference_variance": 0.0063996959899784139,
+    "df": 6.5221046102441536,
+    "reference_df": 6.5221046102441278,
+    "complete_df": 9,
+    "basis_rank": 18,
+    "aliases_omitted": [
+      "psu2.22",
+      "psu3.33",
+      "log_weight"
+    ],
+    "observed_n": 93,
+    "hidden_ridge": false
+  },
+  "interval": {
+    "lower": 0.67769410444197964,
+    "upper": 1.0354141257935545,
+    "critical_t": 2.2621571627982049,
+    "critical_normal": 1.9599639845400536
+  },
+  "reproducibility": {
+    "population_exact": true,
+    "missingness_exact": true,
+    "mi_exact": true
+  },
+  "checkpoint_resume": {
+    "completed_unchanged": true,
+    "fresh_numerical_output_equal": true,
+    "repetitions": 2
+  }
+}

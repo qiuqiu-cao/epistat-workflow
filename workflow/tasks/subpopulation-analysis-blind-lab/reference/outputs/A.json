@@ -1,0 +1,16 @@
+{
+  "n_design": 9544,
+  "n_domain": 116,
+  "n_observed": 112,
+  "n_missing": 4,
+  "n_strata": 15,
+  "n_psu": 30,
+  "n_contributing_strata": 15,
+  "n_contributing_psu": 28,
+  "sum_w_observed": 4546344.279175,
+  "estimate": 0.393499149153226,
+  "se": 0.0593137096653736,
+  "df": 13,
+  "ci_low": 0.265359669893619,
+  "ci_high": 0.521638628412833
+}

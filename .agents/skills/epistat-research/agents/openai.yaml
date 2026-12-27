@@ -1,0 +1,4 @@
+interface:
+  display_name: "EpiStat Research"
+  short_description: "Route epidemiology research through local evidence and skills"
+  default_prompt: "Use $epistat-research to advance the current epidemiology study with traceable evidence."

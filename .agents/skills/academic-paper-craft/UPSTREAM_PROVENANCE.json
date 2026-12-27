@@ -1,0 +1,55 @@
+{
+  "skill_name": "academic-paper-craft",
+  "adapted_for": "Google Antigravity / Codex Workspace (Epidemiology & Biostatistics scholarly polishing, grant editing, and peer-review rebuttal; zero data/citation alteration)",
+  "upstreams": [
+    {
+      "repo": "https://github.com/AIScientists-Dev/academic-humanizer",
+      "commit_sha": "94b88b23703bed7df507acae7d6d5876209a0cdf",
+      "commit_date": "2026-07-03T07:58:31Z",
+      "license": "MIT",
+      "selected_subpaths": [
+        "LICENSE",
+        "SKILL.md"
+      ]
+    },
+    {
+      "repo": "https://github.com/xiongqi123123/awesome-rebuttal",
+      "commit_sha": "3434455fb2460b85793b4e3082bd28bf86ff7323",
+      "commit_date": "2026-06-13T12:15:54Z",
+      "license": "MIT",
+      "selected_subpaths": [
+        "LICENSE",
+        "references/strategy-library/concern_taxonomy.md",
+        "references/strategy-library/posture_taxonomy.md",
+        "references/strategy-library/experiment_decision_rules.md",
+        "references/strategy-library/response_modes.md",
+        "references/strategy-library/tone_and_safety.md"
+      ]
+    },
+    {
+      "repo": "https://github.com/WenyuChiou/academic-writing-skills",
+      "commit_sha": "70e6d20921160fcf541bc4137ec4f6ca2875a069",
+      "commit_date": "2026-11-12T07:06:20Z",
+      "license": "MIT",
+      "selected_subpaths": [
+        "LICENSE",
+        "skills/academic-writing-skills/SKILL.md",
+        "skills/paper-review/SKILL.md"
+      ]
+    }
+  ],
+  "installed_files_sha256": {
+    "LICENSE-academic-humanizer-MIT.txt": "95201f07cd5d4454f205a53a65337cbe00298a4d21a4e68a1fc516958e7cdaf9",
+    "LICENSE-academic-writing-skills-MIT.txt": "1e034229fd46b8a7748bce109e3bcc078e180bb05e276e513039e2b9a990c637",
+    "LICENSE-awesome-rebuttal-MIT.txt": "006c785ef0e7fdd255bd8d1f25ad030e2a3be22f3aa6ae3b22e070f60b5ac6d6",
+    "references/rebuttal-concern-taxonomy.md": "ee3d8fe686509abbf3d8b82fafc09563ca7eacc7d68f5751e537533f6dde5960",
+    "references/rebuttal-experiment-rules.md": "ad7de4924cfdd706a6f3d4625dcfd9a25ab548d61a187fb1e88f050d02d79ef7",
+    "references/rebuttal-posture-taxonomy.md": "575a47b9248a9651567b6955ad7685355b90aa5cccfad1f8d8a1e4a442e95a2f",
+    "references/rebuttal-response-modes.md": "5f5ce1f70db9f135cca03fb9eb732ccadb6ea9fffcb3a8e68133f70306f06945",
+    "references/rebuttal-tone-and-safety.md": "07803e8aeb719c9c43764207dcc168680bb761691362715dff0dd8cb02a315e1",
+    "references/upstream-academic-humanizer.md": "1f4501cb7331cffe9018960f8db045c719eea0658ce04e4af5e273ee59785a9c",
+    "references/upstream-academic-writing.md": "2d2aecea9862f85df91f4a802295fe4ce58170c8a5b0d9fce935040e83380d67",
+    "references/upstream-paper-review.md": "4ae798c33bc20f19c52881e8a4a42f322d896dbb884d76411317985ee5c7500b",
+    "SKILL.md": "04997924f4aea5d36f446a8e666dfcde0c8989395e5acbf420c14100e7b0547d"
+  }
+}

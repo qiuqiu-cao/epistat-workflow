@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "design": {
+    "stratum": "stratum",
+    "psu": "psu",
+    "weight": "wt",
+    "fpc": null
+  },
+  "domain": "domain",
+  "outcome": "value",
+  "missing": "rowwise observed outcome in domain",
+  "ci": "two-sided untruncated 95% Wald t, df = number of contributing stratum/PSU pairs minus contributing strata; Taylor ratio linearization under complete first-stage design",
+  "question": "NHANES 2015–2016。在 MEC 正检查权重、年龄75–79岁女性且有BMI记录的分析亚总体中，估计 BMI ≥ 30 kg/m² 的加权比例（0–1）。",
+  "unit": "proportion",
+  "design_context": "stratified nested masked PSUs; with-replacement first-stage approximation, no FPC",
+  "dictionary": "domain=1 为年龄75至79岁且性别编码女性；value 为观察到的 BMI≥30 指示变量；缺失 BMI 留空。分析框含全部 MEC 正权重记录。"
+}

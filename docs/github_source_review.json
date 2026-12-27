@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "actor": "/root/source_review",
+  "reviewed_at": "2026-10-07T18:27:12.833855+00:00",
+  "status": "source_and_candidate_reviews_completed_pending_coordinator",
+  "reviews": [
+    {
+      "path": "review-github-screen.json",
+      "sha256": "23daca0f28c5158a5c4e914dfead17ff48879f3d933daa1b7c68cdab9b510348",
+      "decision": "accept"
+    },
+    {
+      "path": "review-usefulness-audit.json",
+      "sha256": "3b0fca8e7f20981fd5825e47d67cb3270483f67b2acc8d11a6d6a6e56ecc02b5",
+      "decision": "accept"
+    },
+    {
+      "path": "review-pubmed-batch-tool.json",
+      "sha256": "2158612a9c059c20bcb563cb84d643ec424b54b18251e31f006d42266edfadc6",
+      "decision": "accept"
+    },
+    {
+      "path": "review-usefulness-audit-attempt002.json",
+      "sha256": "248681fdbe2db4f80914a45bb688cec6640cfcaa68cd6f1cce7ac86087f08a0e",
+      "decision": "accept",
+      "task_id": "usefulness-audit",
+      "attempt_id": "attempt-002-38e9cf12ec15"
+    }
+  ],
+  "source_checks": {
+    "path": "independent_source_checks.json",
+    "sha256": "ee0f6e4fc1eb7bd66b572434c2254c67cac282d5aa8a321d07d765f583efadbc",
+    "frozen_baseline_passed": true,
+    "independent_public_responses": 25,
+    "all_public_hashes_and_statuses_match": true
+  },
+  "historical_check_path": "historical_checks.json",
+  "current_independent_tests": "independent_tests.json",
+  "independence": "Fresh reviewer task context; same configured model family, not external peer review.",
+  "gaps": [
+    "No new statistical run, formal review, complete full-text reading or page-image visual acceptance.",
+    "Source checks and offline code acceptance do not establish integration usefulness; the coordinator must execute and independently review concrete pilots."
+  ],
+  "scientific_approval": "not_automatically_determined",
+  "formal_review_effect": "none",
+  "superseded_review": {
+    "path": "review-usefulness-audit.json",
+    "attempt_id": "attempt-001-dfe4abde008b",
+    "reason": "Native project entry fingerprint changed; coordinator marked attempt 1 stale and resubmitted attempt 2."
+  }
+}

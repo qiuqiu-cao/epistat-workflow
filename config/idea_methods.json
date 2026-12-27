@@ -1,0 +1,180 @@
+{
+  "schema_version": 2,
+  "registered_on": "2026-11-07",
+  "updated_on": "2026-11-22",
+  "primary_method": "clarify-idea",
+  "execution_mode": "native_method_adaptation",
+  "upstream_sources": [
+    {
+      "id": "noviscl",
+      "repo": "NoviScl/AI-Researcher",
+      "commit": "e5dd05a90bcadb436c07283c2f429367c6e525d3",
+      "github_blob_sha": "831c1927570d96b228f3cc5e35f18e165493970f",
+      "source_url": "https://github.com/NoviScl/AI-Researcher/blob/e5dd05a90bcadb436c07283c2f429367c6e525d3/README.md",
+      "reading_scope": "README full text; paper abstract only for CoI/NOVA",
+      "retrieved_text_sha256": "ca8273a020d247c1335ad1f1b22ee9a15797915d6625df72a67e8cd45315e4a0",
+      "snapshot_note": "Saved connector text, UTF-8 with terminal newline; Git blob identity binds upstream raw bytes separately.",
+      "retrieved_on": "2026-11-07",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native original prose and local bookkeeping only; no upstream code copied or executed.",
+      "license": "MIT; LICENSE read at same commit",
+      "source_locations": [
+        "README: Ideation Agent Implementation",
+        "README: Related Paper Search",
+        "README: Idea Deduplication",
+        "README: Project Proposal Filtering"
+      ],
+      "contribution": "Grounded candidate pool, deduplication and nearest-work reverse novelty checks"
+    },
+    {
+      "id": "coi",
+      "repo": "DAMO-NLP-SG/CoI-Agent",
+      "commit": "ac94317ff2d1997f362747edc2c9e5f0fdc9c450",
+      "github_blob_sha": "6f0945bbc410a69c348edc075ef05e3c28f1562c",
+      "source_url": "https://github.com/DAMO-NLP-SG/CoI-Agent/blob/ac94317ff2d1997f362747edc2c9e5f0fdc9c450/README.md",
+      "reading_scope": "README full text; paper abstract only for CoI/NOVA",
+      "retrieved_text_sha256": "ce8079d16bb45ae7fa6c5d70101e6674af4455778cfd61d7785455fb2a55becf",
+      "snapshot_note": "Saved connector text, UTF-8 with terminal newline; Git blob identity binds upstream raw bytes separately.",
+      "retrieved_on": "2026-11-07",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native original prose and local bookkeeping only; no upstream code copied or executed.",
+      "license": "Apache-2.0; LICENSE read at same commit",
+      "source_locations": [
+        "README: paper link and citation",
+        "arXiv:2410.13185v5 Abstract, literature chain description"
+      ],
+      "paper_url": "https://arxiv.org/abs/2410.13185v5",
+      "paper_doi": "10.48550/arXiv.2410.13185",
+      "contribution": "Evidence-supported literature progression chains; not assumed causal or exhaustive"
+    },
+    {
+      "id": "nova",
+      "repo": "hflyzju/Nova",
+      "commit": "94bdc7590aac160838bfb7895f9e1dc882b233ab",
+      "github_blob_sha": "1530e33576eb95703887fe8266d74b634205c1fd",
+      "source_url": "https://github.com/hflyzju/Nova/blob/94bdc7590aac160838bfb7895f9e1dc882b233ab/README.md",
+      "reading_scope": "README full text; paper abstract only for CoI/NOVA",
+      "retrieved_text_sha256": "2b6d3ac103d430fb7770f6602e516eed3ad0d1b1136aff1f07e502d3601bbf5d",
+      "snapshot_note": "Saved connector text, UTF-8 with terminal newline; Git blob identity binds upstream raw bytes separately.",
+      "retrieved_on": "2026-11-07",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native original prose and local bookkeeping only; no upstream code copied or executed.",
+      "license": "README declares MIT; LICENSE not verified; no code copied",
+      "source_locations": [
+        "README: Abstract",
+        "README: Prepare Academic Search Engine",
+        "ACL Anthology Abstract"
+      ],
+      "paper_url": "https://aclanthology.org/2025.findings-acl.1099/",
+      "paper_doi": "10.18653/v1/2025.findings-acl.1099",
+      "contribution": "Plan targeted retrieval from a named knowledge gap and revise candidates",
+      "adaptation_gap": "Upstream corpus covers 2022–2024 AI papers; use fresh native evidence instead"
+    },
+    {
+      "id": "novelty_eval",
+      "repo": "allenai/novelty-eval",
+      "commit": "9b2e69f3dfb46f30ffaa38414e581ad38322bf2b",
+      "github_blob_sha": "6112f2c3c7b9444e479aebc8bb08804278520634",
+      "source_url": "https://github.com/allenai/novelty-eval/blob/9b2e69f3dfb46f30ffaa38414e581ad38322bf2b/README.md",
+      "reading_scope": "README full text (abstract, benchmark overview, controlled study findings, license)",
+      "retrieved_text_sha256": "b2a366fb6c352b751b6623e97425e320349907c87a6fe0b54ed9af2b986418b2",
+      "snapshot_note": "Raw README bytes fetched directly from pinned commit; Git blob SHA verified locally.",
+      "retrieved_on": "2026-11-22",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native anti-illusion guardrails only; forbids single-number LLM novelty scores and requires framing-neutral swapped-order pairwise checks plus primary prior-art falsification.",
+      "license": "Apache-2.0 (code); data under ODC-BY 1.0 per README",
+      "source_locations": [
+        "README: Abstract (prompt sensitivity >50% pair flips; retrieval/reasoning budget limits)",
+        "README: Reproducing the Paper's Experiments (Controlled study, Retrieval's limitations, Dedicated novelty judges)"
+      ],
+      "paper_url": "https://arxiv.org/abs/2610.02022",
+      "paper_doi": "10.48550/arXiv.2610.02022",
+      "contribution": "Empirical guardrail against unstable LLM novelty judges; motivates swapped-order tradeoff audits and explicit collision records instead of opaque model scores"
+    },
+    {
+      "id": "idea_novelty_checker",
+      "repo": "simra-shahid/idea_novelty_checker",
+      "commit": "60a030ae3372f7a0dd93c8e96cb276cd9dfbe0ae",
+      "github_blob_sha": "4397bcb0774d8906f89714c8dbfe0b2a56fa94ef",
+      "source_url": "https://github.com/simra-shahid/idea_novelty_checker/blob/60a030ae3372f7a0dd93c8e96cb276cd9dfbe0ae/README.md",
+      "reading_scope": "README full text",
+      "retrieved_text_sha256": "dd285dace505f085acbc8e5bc107b9882d0b2c7b6b149131977fe13adcbb1772",
+      "snapshot_note": "Raw README bytes fetched directly from pinned commit; Git blob SHA verified locally.",
+      "retrieved_on": "2026-11-22",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native retrieve-then-rerank and 6-facet collision audit implemented from scratch in epistat.idea_radar using free public APIs and pinned offline multilingual-e5-small; no upstream code copied.",
+      "license": "No explicit license declared in repository metadata at pinned commit; no code copied",
+      "source_locations": [
+        "README: Scientific Idea Novelty Evaluation (two-stage retrieve-then-rerank, embedding filtering, facet-based comparison)",
+        "README: Parameters and RankGPT priority facet comparison (purpose, mechanism, evaluation, application)"
+      ],
+      "contribution": "Two-stage broad retrieval + local embedding filtering + facet-by-facet collision analysis (catching cross-domain method reuse)",
+      "adaptation_gap": "Upstream relies on Semantic Scholar API, SPECTER-2, and OpenAI/Anthropic APIs; replaced natively by multi-lane free public radar + local offline E5 + Codex reasoning"
+    },
+    {
+      "id": "open_ai_co_scientist",
+      "repo": "llnl/open-ai-co-scientist",
+      "commit": "c8342c0e28474d134f80caa6b9668470ebf55258",
+      "github_blob_sha": "c5b3e95b7bf8ec352919b1ec870a73cb7be25d49",
+      "source_url": "https://github.com/llnl/open-ai-co-scientist/blob/c8342c0e28474d134f80caa6b9668470ebf55258/README.md",
+      "reading_scope": "README full text",
+      "retrieved_text_sha256": "c5b08bb90f61394d41b7cfedb99749435f5c7dce67484e6858174900ef4be4f4",
+      "snapshot_note": "Raw README bytes fetched directly from pinned commit; Git blob SHA verified locally.",
+      "retrieved_on": "2026-11-22",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native adaptation of Proximity deduplication, structured Evolution/Pivot operators, and pairwise comparison without Elo scores, Gradio UI, or OpenRouter API.",
+      "license": "MIT (SPDX-License-Identifier: MIT per README)",
+      "source_locations": [
+        "README: Features (Generation, Reflection, Ranking, Evolution, Proximity, Meta-Review)",
+        "README: How It Works and Literature Integration"
+      ],
+      "contribution": "Separating generation, intra-pool proximity deduplication, structured hypothesis evolution/pivoting, and pairwise comparison",
+      "adaptation_gap": "Upstream Elo ratings are replaced by explicit framing-neutral tradeoff records due to LLM judge instability documented in novelty_eval"
+    },
+    {
+      "id": "hyporefine",
+      "repo": "ChicagoHAI/hypothesis-generation",
+      "commit": "bd37a3129a2f98ee586f545a57b10b59496eedad",
+      "github_blob_sha": "d2eb23c7b664a3b118d34c8fe05e538ef6482611",
+      "source_url": "https://github.com/ChicagoHAI/hypothesis-generation/blob/bd37a3129a2f98ee586f545a57b10b59496eedad/README.md",
+      "reading_scope": "README full text",
+      "retrieved_text_sha256": "8647114c7d981d0288e5685891949d0328f9f1c43549c43c3c132cb856d340ed",
+      "snapshot_note": "Raw README bytes fetched directly from pinned commit; Git blob SHA verified locally.",
+      "retrieved_on": "2026-11-22",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native origin_signal tracking for empirical data anomalies and protocol discontinuities paired with literature gaps; keeps EDA strictly descriptive per AGENTS.md.",
+      "license": "MIT",
+      "source_locations": [
+        "README: Literature Meets Data (HypoRefine synergistic literature + data hypothesis generation)",
+        "README: HypoGeniC and HypoBench paper references"
+      ],
+      "paper_url": "https://arxiv.org/abs/2410.17309",
+      "paper_doi": "10.48550/arXiv.2410.17309",
+      "contribution": "Synergistic data-anomaly + literature-gap hypothesis origination rather than literature-only remixing"
+    },
+    {
+      "id": "rinobench",
+      "repo": "TimSchopf/RINoBench",
+      "commit": "31b696fb8e948f1905c8d503d74d65dd10b1c421",
+      "github_blob_sha": "3202d67222534a1ee032d824db77f61aabf73522",
+      "source_url": "https://github.com/TimSchopf/RINoBench/blob/31b696fb8e948f1905c8d503d74d65dd10b1c421/README.md",
+      "reading_scope": "README full text",
+      "retrieved_text_sha256": "688b3a3994fa0a44a8be5ea54d478c0b49a78db8094cb7c21b47f0037d9d63f2",
+      "snapshot_note": "Raw README bytes fetched directly from pinned commit; Git blob SHA verified locally.",
+      "retrieved_on": "2026-11-22",
+      "upstream_runtime_executed": false,
+      "method_adaptation": "Native requirement to pair every novelty distinction with explicit collision evidence and non-colliding residuals rather than accepting fluent rationale text as verdict.",
+      "license": "No explicit license declared in repository metadata at pinned commit; no code copied",
+      "source_locations": [
+        "README: Overview (formalizing novelty as structured comparison against related works)",
+        "README: Citation BibTeX abstract (fluent LLM rationales diverge from expert gold novelty judgments)"
+      ],
+      "paper_url": "https://aclanthology.org/2026.lrec-1.370",
+      "contribution": "Demonstrates that convincing LLM rationales do not imply valid originality verdicts; motivates mandatory evidence-bound collision residuals"
+    }
+  ],
+  "scientific_status": "UNVERIFIED",
+  "runtime_reproduction": false,
+  "additional_model_apis": false,
+  "note": "These method facts are attributed, not copied source code. Repository performance claims are not adopted as epidemiology evidence."
+}

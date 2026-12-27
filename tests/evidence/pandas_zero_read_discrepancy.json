@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-10-07T20:02:51+08:00",
+  "pandas_version": "3.0.6",
+  "source_sha256": "c9297c6c37ae8f78f29be9568fa2a03cf3b112616a39afee04030fc775a66a0d",
+  "interview_only_n": 427,
+  "legacy_interview_only_mec_weight_unique": [
+    5.397605346934028e-79
+  ],
+  "legacy_positive_mec_weight_count": 9971,
+  "true_zero_weight_count_haven_reference": 427,
+  "correct_examined_positive_weight_count": 9544,
+  "interpretation": "Observed installed pandas XPORT zero decoding discrepancy; original XPT is preserved and pyreadstat/ReadStat is used in production"
+}

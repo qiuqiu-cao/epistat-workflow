@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "task_id": "github-adapter-review",
+  "attempt_id": "attempt-001-4f5883062bde",
+  "reviewer": "/root/final_review",
+  "context": "independent",
+  "reviewed_at": "2026-10-07T18:43:49.058470+00:00",
+  "decision": "accept",
+  "checks": [
+    {
+      "criterion": "Review checks concrete adapter behavior, source preservation and eight-capability discovery",
+      "passed": true,
+      "evidence": "独立复跑 52 个候选测试通过；12 条真实本地命令与 33 项语义/原件检查通过。104 个 scientific-agent 原件与 12 个 Notebook 原件均匹配固定 Git blob 和精选恢复 ZIP。Pandoc 官方 ZIP 与全部提取文件、4 份 CSL 文件哈希核对通过。修正版 routes_v2 对 8 个计划分别绑定 JSON/Markdown；原有阶段、角色、辅助条件和配置指纹均正确。"
+    },
+    {
+      "criterion": "Scientific and execution limits stay explicit and no original evidence/data state is upgraded",
+      "passed": true,
+      "evidence": "3 种 CSL 重放保留 6 条已审核元数据的作者顺序、未知字段，以及 false 的全文阅读/论断支持状态；真实导出审核门核对未变输入。Notebook 仍是 DEMONSTRATION；3,000 条方法记录、600 个场景重复组合与 100 个共享样本种子只是描述计数。EDA 是有界无权描述并提示截断。16 项受保护原件和现用原文献代码相同，包含 R 统计核心。未提升 formal、全文支持、创新或 Word/PPT 视觉验收状态。"
+    }
+  ],
+  "source_integrity": {
+    "record": "source_integrity_checks.json",
+    "deep_registry_ok": true,
+    "registry_records": 14,
+    "provenance_only": 1,
+    "scientific_original_files_checked": 104,
+    "scientific_supplemental_files": 52,
+    "scientific_supplemental_bytes": 643989,
+    "notebook_original_files_checked": 12,
+    "license_scope": "scientific-agent 保留 MIT 原 LICENSE；Notebook 保留 Apache-2.0 技能 LICENSE；Pandoc 保留 GPL-2.0-or-later 版权声明与 COPYING；CSL 保留 CC-BY-SA 3.0 归属、作者和贡献者。",
+    "fixed_commits": {
+      "scientific-agent": "92ace75ac21efe19a620434e0ca4e356081fe807",
+      "openai-notebooks": "49f948faa9258a0c61caceaf225e179651397431",
+      "csl": "0151fd1ed467ec54f4f2554d68fce9ccc6ff0118"
+    },
+    "warning": "deep-research screenshot identity remains matching_candidate",
+    "unique_retained_files": 904,
+    "unique_retained_bytes": 9452016,
+    "count_basis": "每来源自身 receipt.files，已独立登记子模块从 parent 计数中排除，唯一实际路径无重叠。"
+  },
+  "actual_validation": {
+    "candidate_tests": "52 passed in 0.26s，独立离线复跑。",
+    "pilot_checks": "33 项检查通过，含 12 条真实本地命令；见 actual_pilot_rechecks.json。",
+    "full_suite": "已核对协调者 557 passed in 13.99s 的日志指纹和候选源码指纹；未重复全套测试。",
+    "pubmed": "离线核对保存的 ESearch 三页 15+15+4 和 EFetch 34 个 PMID、7 份产物指纹/大小；未独立再次联网检索。"
+  },
+  "findings": [
+    {
+      "id": "F001",
+      "severity": "important_provenance",
+      "status": "resolved",
+      "location": "studies/survey_missingness/workflow/pilots/github-capabilities/routing/routes.json",
+      "observation": "旧记录中全部 8 个 packet 字段指向 Markdown，SHA-256 却对应相邻 JSON。",
+      "consequence": "原记录无法验证其所命名的 Markdown 文件。",
+      "remedy": "协调者保留旧记录并创建 routes_v2，分别列 JSON/Markdown 文件与指纹，绑定旧记录哈希。16 个当前文件哈希均独立核对通过。",
+      "evidence": "routing_rechecks.json 保留首次发现；routing_rechecks_v2.json 记录修正通过。"
+    },
+    {
+      "id": "F002",
+      "severity": "important_provenance",
+      "status": "resolved",
+      "location": "第一版集成报告 local_method_inventory、method_files、method_bytes",
+      "observation": "parent rglob 数量包含另行登记的子模块，导致 6 文件/33,944 字节被重复相加。",
+      "consequence": "第一版 910/9,485,960 无法解释为唯一原件总数。",
+      "remedy": "正式返修第二版按每条自身 receipt.files 和无重叠绝对路径计数，904/9,452,016 已独立核对；旧快照与 revise 审查保留。",
+      "evidence": "integration_snapshot_checks.json、review-github-integration.json 保存问题；integration_snapshot_checks_attempt002.json、review-github-integration-attempt002.json 记录修正。"
+    }
+  ],
+  "critical_appraisal": {
+    "primary_method": "epistat-research",
+    "complementary_method": "scientific-critical-thinking",
+    "claim_and_unit": "评估单位是本地适配器可靠性和 8 项能力入口；方法记录计数仅作描述性试用证据。",
+    "applied": "先提取 receipt 与实际产物，再判断主张；区分已下载、计划与已执行；核对分母和重复依赖；区分元数据缺失与编造；对 F001 记录观察、后果、补救及复核；保留适用范围与不确定性。",
+    "not_applied": "未用 GRADE、RoB 2、ROBINS-I 或临床确定性分级；未调用上游外部 API/MCP、固定模型或图片服务。",
+    "source_attribution": "原技能归属 K-Dense，固定提交如 source_integrity 所列。离线限制下未独立核实它建议引用的 arXiv 元数据，不把该建议登记为已核实文献。"
+  },
+  "gaps": [
+    "最终指南与全体方法配置冻结后另行审查；初始指南尚在制作不属于适配器失败。",
+    "未执行新 formal 方案/实验、全文综述、科学推断、创新确认或 Word/PPT 视觉验收。",
+    "离线引用检查保留 11 项建议字段/页码格式警告；BibTeX 形式有效或 DOI 注册并不证明文献身份与论断支持。",
+    "Jupyter kernel/UI 未验证；已执行并独立重放生成的可信 Python cells。",
+    "GitHub 与 NCBI 证据依靠已保存原始响应、固定指纹及既有来源独立审核；本次审查没有新联网查询。",
+    "可变源配置/native SKILL 的指纹作为历史观察；完成时另冻存审查，当前不登记长期 ledger additional_inputs。",
+    "未演练超时/取消的日志处理；已测试非零退出时保留失败日志。"
+  ],
+  "scientific_approval": "not_automatically_determined",
+  "formal_review_effect": "none",
+  "final_document_review_effect": "pending_separate_frozen_review"
+}

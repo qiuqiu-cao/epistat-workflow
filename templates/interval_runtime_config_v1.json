@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "phase": "development",
+  "purpose": "Supported-method resource pilot; not formal scientific validation",
+  "seed": 20261009,
+  "estimand": "finite_population_linear_projection_coefficient_x",
+  "confidence": 0.95,
+  "methods": ["complete_reference", "complete_case", "mi_simple", "mi_design"],
+  "mi": {"imputations": 20, "iterations": 10},
+  "scenarios": [
+    {"id": "psu38", "repetitions": 1,
+     "population": {"strata": 4, "clusters_per_stratum": 200, "cluster_size": 30, "sampled_clusters": [5,8,11,14], "cluster_sd": 0.7},
+     "missingness": {"mechanism": "MAR", "rate": 0.3}},
+    {"id": "psu18", "repetitions": 1,
+     "population": {"strata": 4, "clusters_per_stratum": 200, "cluster_size": 30, "sampled_clusters": [3,4,5,6], "cluster_sd": 0.7},
+     "missingness": {"mechanism": "MAR", "rate": 0.3}}
+  ]
+}

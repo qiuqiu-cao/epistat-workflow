@@ -1,0 +1,19 @@
+{
+  "id": "academic-figure",
+  "repo": "LigphiDonk/academic-figure-generator",
+  "commit": "0a2bec6bb56d6b47143a81909f8d818716bdcbab",
+  "downloaded_at": "2026-10-07T13:16:31.440441+00:00",
+  "archive_url": "https://codeload.github.com/LigphiDonk/academic-figure-generator/zip/0a2bec6bb56d6b47143a81909f8d818716bdcbab",
+  "archive_sha256": "2c3fc04cf1d4f7861d3bae54f723cf3b353e3a9f2f8d68e2d95f465e895a33d9",
+  "files": {
+    "LICENSE": "48d80b5b9aa20e3e8ed85ad16de271bac207c8793466c62e6f40221d5c7110ce",
+    "academic-figure-prompt/SKILL.md": "5f7f71a77fa4eec27dc1fc34cfcb69cc62508e316a93c2094844f1b49047601e"
+  },
+  "skill_file_count": 1,
+  "unmaterialized_submodules": [],
+  "execution_mode": "passive_source",
+  "materialized_symlinks": [],
+  "retention": "curated",
+  "curated_at": "2026-10-07T14:15:19.545269+00:00",
+  "curated_archive_sha256": "5df6d3d51856c4aa01ac2ddccc8b1c316eada86a42d1ae5ccc783aee361a09c1"
+}

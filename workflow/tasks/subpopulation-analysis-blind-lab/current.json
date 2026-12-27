@@ -1,0 +1,10 @@
+{
+  "scope": "Public regression fixture digests only. Original review and execution records are local.",
+  "reference": {
+    "sealed_sha256": {
+      "reference.R": "5e790194518063a22124706d756b1f30cc56e16276152bc52771e74255c70bb4",
+      "A.json": "886c01db636dcd7b15d326a2775a4c59f966cd3571bf6966f8139b604fc0a167",
+      "B.json": "1c8e9358156100b896a72d3cfd4c3c5916372d0a1e32eb895b21308224c41d98"
+    }
+  }
+}

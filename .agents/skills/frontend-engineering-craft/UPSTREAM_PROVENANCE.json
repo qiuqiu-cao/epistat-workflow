@@ -1,0 +1,42 @@
+{
+  "skill_name": "frontend-engineering-craft",
+  "adapted_for": "Google Antigravity / Codex Workspace (Modern frontend code architecture, React/Next.js performance, composition patterns, and WCAG 2.2 AA accessibility engineering)",
+  "upstreams": [
+    {
+      "repo": "https://github.com/vercel-labs/agent-skills",
+      "commit_sha": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit_date": "2026-11-20T19:19:46Z",
+      "license": "MIT (explicitly declared in selected subpaths' SKILL.md; skills without explicit license excluded)",
+      "selected_subpaths": [
+        "skills/react-best-practices/SKILL.md",
+        "skills/react-best-practices/AGENTS.md",
+        "skills/composition-patterns/SKILL.md",
+        "skills/composition-patterns/AGENTS.md"
+      ]
+    },
+    {
+      "repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "commit_date": "2026-11-18T20:06:37Z",
+      "license": "MIT",
+      "selected_subpaths": [
+        "LICENSE",
+        "skills/frontend-ui-engineering/SKILL.md",
+        "skills/accessibility-engineering/SKILL.md",
+        "skills/performance-optimization/SKILL.md"
+      ]
+    }
+  ],
+  "installed_files_sha256": {
+    "LICENSE-addyosmani-agent-skills-MIT.txt": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7",
+    "LICENSE-vercel-agent-skills-MIT.txt": "296303495c38e03bffd947a28df1fbdfcff407a6d619efe53faa993a10f365a8",
+    "references/addy-accessibility-engineering.md": "db13af2af8be2a3342adf4c4c930cf205241ae6a17dcc566a9cffbee01319557",
+    "references/addy-frontend-ui-engineering.md": "5c322ec445ed5a2094617c8c01b4b5b138aaf73fccf5c89ec95081fe4e50923a",
+    "references/addy-performance-optimization.md": "82af71540457cf853893685211f64509cd1e781c0de09d0186f16960f2d6eeba",
+    "references/vercel-composition-patterns-rules.md": "89e3ddd58fcf99a53a50e25dfd21b8cde1be5f10b7df6bacd3dfa6796932f516",
+    "references/vercel-composition-patterns-skill.md": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3",
+    "references/vercel-react-best-practices-rules.md": "fc93e7421177bbf869cce892bc60a6c83a4517d974bc3bf65c4e2c1e58a6ccf6",
+    "references/vercel-react-best-practices-skill.md": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355",
+    "SKILL.md": "998bcf721067e3239f197d33986c24a7bf4773a2abd8998629c4410ef3567ad2"
+  }
+}

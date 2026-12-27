@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "study": null,
+  "as_of": null,
+  "execution_status": "planned",
+  "scientific_review_status": "UNVERIFIED",
+  "landscape_scan": {
+    "crowded_zones": [],
+    "empirical_anomalies": [],
+    "white_space_hypotheses": [],
+    "scan_artifacts": []
+  },
+  "lane_coverage": {
+    "peer_reviewed": {
+      "search_ids": [],
+      "gap_reason": null
+    },
+    "preprint": {
+      "search_ids": [],
+      "gap_reason": null
+    },
+    "registered_protocol": {
+      "search_ids": [],
+      "gap_reason": null
+    },
+    "active_code": {
+      "search_ids": [],
+      "gap_reason": null
+    },
+    "internal_prior_studies": {
+      "search_ids": [],
+      "gap_reason": null
+    }
+  },
+  "initial_candidate_ids": [],
+  "searches": [],
+  "evidence": [],
+  "evolution_chains": [],
+  "candidates": [],
+  "iterations": [],
+  "overlap_audit": {
+    "status": "pending",
+    "artifact_path": null,
+    "sha256": null,
+    "gap_reason": null
+  },
+  "pairwise_comparisons": [],
+  "independent_review": {
+    "status": "pending",
+    "reviewer": null,
+    "artifact_path": null,
+    "sha256": null
+  },
+  "notes": [
+    "Mode 2 formal archive template: bridge surviving + killed Mode 1 Thinking Studio seeds into an immutable initial_pool.json, then persist multi-lane scans (epistat radar scan) across peer-reviewed, preprint, registry, code, and local-study lanes.",
+    "Fill actual searches, source support, 6-facet decomposition, prior-art collisions, scoop risk, and anti-triviality checks; empty lists are not completed research.",
+    "Freeze the first candidate pool (initial_pool.json) and bind it via baseline_binding before final validation.",
+    "All new scientific novelty remains PROVISIONAL or UNKNOWN; opaque LLM novelty scores or Elo ratings are prohibited.",
+    "prepare freezes registered method/template/registry bytes; completed cycles require a SHA-bound initial pool."
+  ],
+  "baseline_binding": null,
+  "method_binding": null
+}

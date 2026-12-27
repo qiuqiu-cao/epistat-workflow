@@ -1,0 +1,18 @@
+# Deny new files by default. Existing tracked files remain editable.
+*
+!*/
+!/.gitignore
+!/.gitattributes
+/studies/
+/library/
+/workflow/
+/outputs/
+/output/
+/scratch/
+/tmp/
+/.venv*/
+/.r-library/
+/.models/
+/.tools/
+**/.env*
+**/__pycache__/

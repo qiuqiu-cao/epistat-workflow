@@ -1,0 +1,69 @@
+{
+  "repo": "cpt13-g/clarify-research-idea",
+  "commit": "1f8334d144b39f9fb029293d26e1dc16196212d2",
+  "skill_path": ".agents/skills/clarify-research-idea",
+  "source_url": "https://github.com/cpt13-g/clarify-research-idea",
+  "expected_files": [
+    {
+      "path": "SKILL.md",
+      "git_blob_sha1": "242878c029d6a18f6fcb440c038e30e1dcfb280d",
+      "size": 10389
+    },
+    {
+      "path": "agents/openai.yaml",
+      "git_blob_sha1": "a4345171b1c18bb45c8e25b59a05d1c2ca82cfc6",
+      "size": 268
+    },
+    {
+      "path": "references/anchor-paper-positioning.md",
+      "git_blob_sha1": "e2fd407cf79ab79759c4cbb852f22f4d33fc3f95",
+      "size": 3140
+    },
+    {
+      "path": "references/framework-figure.md",
+      "git_blob_sha1": "e8f3f1dc36dbe685e5c9ad4385b001b23a08c2ce",
+      "size": 2735
+    },
+    {
+      "path": "references/framing-and-motivation.md",
+      "git_blob_sha1": "856015b8ba0cfa6a756c5043f13e171fbded2441",
+      "size": 2737
+    },
+    {
+      "path": "references/interactive-heuristics.md",
+      "git_blob_sha1": "d588a36190c18984a6aa5890fcbdc7e9adf7a5c4",
+      "size": 5678
+    },
+    {
+      "path": "references/novelty-and-falsification.md",
+      "git_blob_sha1": "35051d243db6e14fcf61fd332b47e98c7e368b03",
+      "size": 3315
+    },
+    {
+      "path": "references/output-schema.md",
+      "git_blob_sha1": "1a58f0a2f5b0b76aa1afcceab5456342fd19bf4c",
+      "size": 3925
+    },
+    {
+      "path": "references/task-formalization.md",
+      "git_blob_sha1": "e6e0c42ee8dbf9b1c2848884b7a44c62ae20706d",
+      "size": 3013
+    }
+  ],
+  "installation_destination": "C:/Users/Administrator/.codex/skills/clarify-research-idea",
+  "status": "installed_and_verified",
+  "installed_at_utc": "2026-10-07T12:36:15.937411+00:00",
+  "installation_scope": "personal; all projects",
+  "all_git_blob_checks_passed": true,
+  "file_sha256": {
+    "SKILL.md": "438d9cd05218a6a5397fe2e06ba514fc75a779779f8bf8f933268a771a5c8fdc",
+    "agents/openai.yaml": "331c44293fc2cc862122f485179f1d097c573436bcf622828e9ceb10e0f48776",
+    "references/anchor-paper-positioning.md": "acac15dd03d00c076d97706b76a32debe0258839fdb305dfaa2e60473e074853",
+    "references/framework-figure.md": "a33c283aa3fa36ffe0508238c315799b09452205be6248d3e0f5d77dcce264ce",
+    "references/framing-and-motivation.md": "9e77c7e050e3069aa1df9fd755a2bb9f44c56264551c30e52719ae7e29656484",
+    "references/interactive-heuristics.md": "753c9ca6f6a8cda2365bb3825b1fe3f8bb2f642bf80c53b969375dbbc495819b",
+    "references/novelty-and-falsification.md": "5c4b356b14c491a1a72f72195f756543ecaa46b63da4912dfa1466f46d32d222",
+    "references/output-schema.md": "19761eb9a6945b9598b95a6b10b15981175dea749040ae3a6c876586d32a98c8",
+    "references/task-formalization.md": "b1d002d452fd2e94679942346ad9f0b4ab1d29914c5508eec98b6f6bc19e8e78"
+  }
+}

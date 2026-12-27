@@ -1,0 +1,57 @@
+{
+  "kind": "预先登记的开发与迁移验证；并非临床或人口健康研究发表结果",
+  "metrics": {
+    "counts": [
+      "n_design",
+      "n_domain",
+      "n_observed",
+      "n_missing",
+      "n_strata",
+      "n_psu",
+      "n_contributing_strata",
+      "n_contributing_psu",
+      "df"
+    ],
+    "continuous": [
+      "sum_w_observed",
+      "estimate",
+      "se",
+      "ci_low",
+      "ci_high"
+    ],
+    "comparison": "整数完全相同；连续字段 abs(candidate-reference) <= 1e-10 + 1e-9 * abs(reference)，双方均须为有限数。缺失计失败。"
+  },
+  "domain_df": "有结局的域单位所贡献的层内唯一PSU数减贡献层数",
+  "blind": "每轮新作者/新盲评，同一模型家族；作者可继承已返修的代码和通用方法。盲评不接触参考脚本、参考数值、作者姓名、轮次或历史对话。迁移用冻结代码零修改运行。",
+  "sources": [
+    {
+      "path": "materials/development/data.csv",
+      "sha256": "f67ab226be398496a644019ce9b33f8dcb9d9ba1fea6a08dfc68c39fd23ca480"
+    },
+    {
+      "path": "materials/development/spec.json",
+      "sha256": "ed8b355dbdbd064d3000c9703a406be5a0e9361b42a5dbbd2fb7aa08101fdcb4"
+    },
+    {
+      "path": "materials/transfer/data.csv",
+      "sha256": "501aa00689b58a8a2bbb1c4f53dbf43bb7cd65bc37da52a350af855bcd776044"
+    },
+    {
+      "path": "materials/transfer/spec.json",
+      "sha256": "9fbc3601835c2622cb92356535717aecc13ae934e3eac38430cb5aa099809059"
+    },
+    {
+      "path": "initial-method.md",
+      "sha256": "e0e084902afd88cc8d95e2c3b0ad493f475654e7241f11e3f93e23d13ac62694"
+    },
+    {
+      "path": "rubric.md",
+      "sha256": "87e865a847f3b966083be8220aca278e8875fadda8b2ecaccb2dd12a53837d16"
+    },
+    {
+      "path": "format.md",
+      "sha256": "4c9f8e70b73c1fd2f7491f7a42d43fa0c88447eec76348dc887f37b74967555b"
+    }
+  ],
+  "constraints": "非正式封存集；无模型微调。R 复核为另一个上下文从原始分析框独立计算，不以待测输出作参考。"
+}

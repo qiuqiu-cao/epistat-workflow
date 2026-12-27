@@ -1,0 +1,110 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epistat-workflow"
+version = "0.1.0"
+description = "Reproducible epidemiology and biostatistics research workbench"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "pandas>=2.2", "scipy>=1.14", "matplotlib>=3.9", "PyYAML>=6", "requests>=2.32", "pyreadstat>=1.3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+lint = ["ruff>=0.15", "mypy>=1.18"]
+
+[project.scripts]
+epistat = "epistat.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+epistat = ["r/*.R", "templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires project R packages"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+src = ["src", "scripts", "tests"]
+exclude = [
+  ".venv",
+  ".venv-dev",
+  ".venv-knowledge",
+  ".r-library",
+  ".development-runs",
+  "third_party",
+  "studies/*/runs",
+  "studies/*/data",
+  "library",
+  "workflow/tasks",
+]
+
+[tool.ruff.lint]
+# High-signal correctness & security rules across legacy + new code (avoid noisy style churn).
+select = ["F", "B006", "B008", "B011", "B018", "E711", "E712", "E722", "E9", "S102", "S105", "S106", "S107", "S301", "S602"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+# Generated audit notebook cells use compile/exec intentionally inside isolated namespace.
+"src/epistat/github_tools.py" = ["S102", "F401"]
+# Untouched legacy modules with pre-existing unused imports.
+"src/epistat/data.py" = ["F401"]
+"src/epistat/environments.py" = ["F401"]
+"src/epistat/evidence_snapshot.py" = ["F401"]
+"src/epistat/interval_runtime.py" = ["F401"]
+"src/epistat/unseen_eval.py" = ["F401"]
+"scripts/evidence_snapshot_v2_experimental/*" = ["F401"]
+"scripts/export_ppt_effects.py" = ["F401"]
+"scripts/research_gap_gate_v2.py" = ["F841"]
+"scripts/setup_knowledge.py" = ["F401"]
+"scripts/validate_github_capabilities.py" = ["F401"]
+# Legacy test files with pre-existing unused imports / pytest fixture re-imports.
+# New governance test suites (`test_contracts.py`, `test_architecture_guards.py`) stay strictly linted on F rules.
+"tests/evidence/workbench_v3/verify_experiment.py" = ["F401"]
+"tests/test_cli_extensions.py" = ["F401"]
+"tests/test_embeddings.py" = ["F401"]
+"tests/test_exports.py" = ["F401"]
+"tests/test_hybrid_evidence.py" = ["F401"]
+"tests/test_interval_gate_guard.py" = ["F401"]
+"tests/test_paired_v4.py" = ["F401", "F841"]
+"tests/test_ppt_effects_integration.py" = ["F841"]
+"tests/test_preflight_v4.py" = ["F401"]
+"tests/test_research_ideas.py" = ["F401"]
+"tests/test_research_skill_advisor.py" = ["F401"]
+"tests/test_review.py" = ["F401"]
+"tests/test_review_binding_v4.py" = ["F401", "F811"]
+"tests/test_stage2_universal_and_blind_loop.py" = ["F401"]
+"tests/test_stage4_cross_deliverable_binding.py" = ["F401"]
+"tests/test_status.py" = ["F401"]
+"tests/test_support_v4.py" = ["F401"]
+"tests/test_tasks.py" = ["F841"]
+"tests/*" = ["S105", "S106", "S107"]
+
+[tool.mypy]
+python_version = "3.13"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+check_untyped_defs = false
+exclude = [
+  "third_party",
+  "\\.venv",
+  "studies/.*/runs",
+]
+
+[[tool.mypy.overrides]]
+module = [
+  "epistat.contracts",
+  "repo_guard",
+  "check_all",
+]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+strict_equality = true
+warn_return_any = true

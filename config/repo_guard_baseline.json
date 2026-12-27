@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-24",
+  "note": "Grandfathered historical baseline for scripts/repo_guard.py. Pre-existing historical deliverables and tool installers listed here are preserved unchanged per AGENTS.md; any NEW violation outside this explicit allowlist fails repo_guard.",
+  "rules": {
+    "SEC001": [],
+    "NET001": [
+      "scripts/setup_tools.py"
+    ],
+    "RAW001": [],
+    "STAT001": [],
+    "PROV001": [],
+    "VER001": [
+      "docs/acceptance_v2.md",
+      "docs/acceptance_v3.md",
+      "docs/current_runtime_20261101.md",
+      "docs/idea_integration_review_20261107.md",
+      "docs/idea_integration_review_20261107_v2.md",
+      "docs/research_capability_gap_checks_v2.md",
+      "docs/research_execution_contract_v4.md",
+      "docs/reviewed_document_runtime_v2.md",
+      "docs/workbench_v2.md",
+      "docs/workbench_v3.md"
+    ]
+  }
+}

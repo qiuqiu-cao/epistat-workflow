@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "skill_name": "ppt-effects",
+  "installed_at": "2026-11-17T21:18:33.781095+00:00",
+  "updated_at": "2026-11-17T21:38:55+00:00",
+  "install_path": ".agents/skills/ppt-effects",
+  "upstream": {
+    "repo": "HY-hue113/ppt-effects",
+    "url": "https://github.com/HY-hue113/ppt-effects",
+    "commit": "4c8bd660db42b4a54ce3838e78e75090fd51baee",
+    "version_tag": "v1.2.0 (2026-11-17)",
+    "archive_url": "https://codeload.github.com/HY-hue113/ppt-effects/zip/4c8bd660db42b4a54ce3838e78e75090fd51baee",
+    "archive_sha256": "88b33eb22a81bcb574642095aae0ee1b50259a28cb07f553cfc77944ba57334b",
+    "archive_bytes": 100047367,
+    "license": "MIT (code/scripts) AND CC-BY-4.0 (docs/recipe/spec); fonts excluded",
+    "upstream_skill_md_sha256": "78112a3c6bcb595572cd5b5efe44d342a39671f70e384d3390c1d541bedc8b62"
+  },
+  "project_runtime_binding": {
+    "python_source": "config/tool_runtime.json#python",
+    "soffice_source": "config/tool_runtime.json#soffice",
+    "poppler_source": "config/tool_runtime.json#poppler_bin",
+    "epistat_export_worker": "scripts/export_ppt_effects.py",
+    "advisor_fact": "academic_presentation",
+    "capability_id": "formatting",
+    "statistical_venv_modified": false,
+    "adapted_skill_md_sha256": "383dfe75e1a160cc85f0d6622ee88e7d397263cfbc403f68c868a96321d50e97"
+  },
+  "adaptations": [
+    "Preserved verbatim upstream SKILL.md as UPSTREAM_SKILL.md.",
+    "Moved YAML frontmatter to line 1 of SKILL.md for Antigravity and Codex quick_validate discovery.",
+    "Resolved dynamic LIB_ROOT paths in palette-tools/tools/recolor.py, text-tools/tools/recolor_smart.py, text-tools/tools/recolor_styles.py, and layout-tools/tools/inventory_layouts.py.",
+    "Added tools/headless_render.py using project LibreOffice Portable + Poppler pdftoppm for headless PNG and contact-sheet rendering without desktop PowerPoint COM.",
+    "Upgraded free-mode/free_kit.py with workspace-isolated default FREE_WS (workflow/ppt_workspace), auto-detected CJK font width measurement, headless cmd_render, and pure python-pptx cmd_place.",
+    "Fixed title/body overwrite bug in template-tools/tools/fill_template.py and added keep_slides pruning, clear_unused_placeholders, TOC items, and thesis defense metadata support.",
+    "Connected epistat.exports (scripts/export_ppt_effects.py, --ppt-template, --ppt-palette), research_skill_advisor (fact=academic_presentation), and research_capabilities (academic-presentation)."
+  ]
+}

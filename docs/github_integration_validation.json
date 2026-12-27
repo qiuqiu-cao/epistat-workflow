@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-08T02:47:52+08:00",
+  "status": "executed_validation_report",
+  "scientific_status": "UNVERIFIED",
+  "formal_review_effect": "none",
+  "task_id": "github-integration",
+  "executor": "current_codex",
+  "new_sources": [
+    "openai-notebooks"
+  ],
+  "expanded_source": "scientific-agent: EDA, citation-management, scientific-critical-thinking",
+  "local_method_inventory": [
+    {
+      "source_id": "academic-research",
+      "repo": "Imbad0202/academic-research-skills",
+      "commit": "6ab4b03bf70a118a1b3ee7f3263ed9f19031061b",
+      "retention": "provenance_only",
+      "files": 0,
+      "bytes": 0,
+      "receipt": "third_party/research-skills/academic-research.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "academic-research-codex",
+      "repo": "Imbad0202/academic-research-skills-codex",
+      "commit": "52228e8280dd1770e18ecfc3b1fdf16b13b58104",
+      "retention": "curated",
+      "files": 381,
+      "bytes": 5375249,
+      "receipt": "third_party/research-skills/academic-research-codex.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "aris",
+      "repo": "wanshuiyin/Auto-claude-code-research-in-sleep",
+      "commit": "26b95cfa0d8747078e9e43b42e20952709e561b8",
+      "retention": "curated",
+      "files": 36,
+      "bytes": 594866,
+      "receipt": "third_party/research-skills/aris.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "supervisor",
+      "repo": "HKUSTDial/Supervisor-Skills",
+      "commit": "207bc6f7a1aa107e544099c2c7cc86816fba9628",
+      "retention": "curated",
+      "files": 28,
+      "bytes": 194231,
+      "receipt": "third_party/research-skills/supervisor.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "paperspine",
+      "repo": "WUBING2023/PaperSpine",
+      "commit": "f7e3dabaf499b2aef1eabdd1cd5d64f173d7dcc3",
+      "retention": "curated",
+      "files": 107,
+      "bytes": 795344,
+      "receipt": "third_party/research-skills/paperspine.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "scientific-agent",
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "92ace75ac21efe19a620434e0ca4e356081fe807",
+      "retention": "curated",
+      "files": 104,
+      "bytes": 1090610,
+      "receipt": "third_party/research-skills/scientific-agent.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "auto-empirical",
+      "repo": "brycewang-stanford/Auto-Empirical-Research-Skills",
+      "commit": "9fa87d86e34d6c9a1c7cdb0db755c83c780537a0",
+      "retention": "curated",
+      "files": 12,
+      "bytes": 268598,
+      "receipt": "third_party/research-skills/auto-empirical.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "academic-figure",
+      "repo": "LigphiDonk/academic-figure-generator",
+      "commit": "0a2bec6bb56d6b47143a81909f8d818716bdcbab",
+      "retention": "curated",
+      "files": 2,
+      "bytes": 18731,
+      "receipt": "third_party/research-skills/academic-figure.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "nature",
+      "repo": "Yuan1z0825/nature-skills",
+      "commit": "7d5f160ebfe8033375b4afef7c5911aa4203c983",
+      "retention": "curated",
+      "files": 161,
+      "bytes": 862286,
+      "receipt": "third_party/research-skills/nature.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "paper-writing",
+      "repo": "Master-cai/Research-Paper-Writing-Skills",
+      "commit": "77e7c2c1ba06f7d71844873147665437a03aac1b",
+      "retention": "curated",
+      "files": 40,
+      "bytes": 102776,
+      "receipt": "third_party/research-skills/paper-writing.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "deep-research",
+      "repo": "Weizhena/Deep-Research-skills",
+      "commit": "6ce38f60e3f8b22502c29873f96503a4e0c5addb",
+      "retention": "curated",
+      "files": 4,
+      "bytes": 12435,
+      "receipt": "third_party/research-skills/deep-research.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "clarify-idea",
+      "repo": "cpt13-g/clarify-research-idea",
+      "commit": "1f8334d144b39f9fb029293d26e1dc16196212d2",
+      "retention": "curated",
+      "files": 11,
+      "bytes": 72082,
+      "receipt": "third_party/research-skills/clarify-idea.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "auto-empirical-paper-workflow",
+      "repo": "brycewang-stanford/Paper-WorkFlow",
+      "commit": "2b9ad644554f4e38c0ea4af030e3a6e6f65658b9",
+      "retention": "curated",
+      "files": 6,
+      "bytes": 33944,
+      "receipt": "third_party/research-skills/auto-empirical-paper-workflow.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    },
+    {
+      "source_id": "openai-notebooks",
+      "repo": "openai/skills",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "retention": "curated",
+      "files": 12,
+      "bytes": 30864,
+      "receipt": "third_party/research-skills/openai-notebooks.receipt.json",
+      "count_basis": "Own receipt.files; separately registered Gitlink submodule excluded from parent"
+    }
+  ],
+  "method_files": 904,
+  "method_bytes": 9452016,
+  "tools_registry": {
+    "path": "config/research_tools.json",
+    "sha256": "af84f03a6d8a71c2ae6dcd4e1b662e0d7d545b0a5c718516d7c853b277ccfa27"
+  },
+  "source_registry_sha256": "607a8ee759cf0878dc658328837443a205779fb8978742d69358bba4570e0ba1",
+  "capability_catalog_sha256": "2ff70c3c3068b6ea1b05142bbaec29641c39264cbc47e46c3a1daf387fe7373c",
+  "pilots": {
+    "pubmed": {
+      "status": "complete",
+      "total_hits": 34,
+      "returned_records": 34,
+      "pages": 3,
+      "fetch_batches": 1,
+      "issues": [],
+      "scope": "New finite public query; does not fill old truncated searches or establish systematic-review coverage",
+      "summary": "pubmed/summary.json"
+    },
+    "data_profile": {
+      "rows_scanned": 3000,
+      "column_count": 24,
+      "raw_values_emitted": false,
+      "row_limit_reached": false,
+      "scope": "Unweighted bounded description, no inference or MAR identification",
+      "output": "profile/profile.json"
+    },
+    "notebook": {
+      "summary": {
+        "records": 3000,
+        "statuses": {
+          "ok": 3000
+        },
+        "scenario_repetitions": 600,
+        "population_sample_seeds": 100
+      },
+      "execution_scope": "Generated trusted Python cells run top-to-bottom in the project interpreter; Jupyter kernel/UI not exercised",
+      "scope": "Existing demo integrity audit only; method records are not independent participant samples",
+      "output": "notebook/run_audit.ipynb"
+    },
+    "references": {
+      "vancouver": {
+        "status": "completed_formatting",
+        "citation_identities": [
+          "PMID30652356",
+          "STATCAN_Reiter2006",
+          "STATCAN_XuReiter2026",
+          "DOI_Salih2026",
+          "PMID40705495",
+          "DOI_BarnardRubin1999"
+        ],
+        "scope": "Formatting existing reviewed metadata; no new source or claim verification",
+        "output": "references-vancouver/references.md"
+      },
+      "apa": {
+        "status": "completed_formatting",
+        "citation_identities": [
+          "PMID30652356",
+          "STATCAN_Reiter2006",
+          "STATCAN_XuReiter2026",
+          "DOI_Salih2026",
+          "PMID40705495",
+          "DOI_BarnardRubin1999"
+        ],
+        "scope": "Formatting existing reviewed metadata; no new source or claim verification",
+        "output": "references-apa/references.md"
+      },
+      "gbt7714": {
+        "status": "completed_formatting",
+        "citation_identities": [
+          "PMID30652356",
+          "STATCAN_Reiter2006",
+          "STATCAN_XuReiter2026",
+          "DOI_Salih2026",
+          "PMID40705495",
+          "DOI_BarnardRubin1999"
+        ],
+        "scope": "Formatting existing reviewed metadata; no new source or claim verification",
+        "output": "references-gbt7714/references.md"
+      }
+    },
+    "offline_checks": {
+      "status": "passed",
+      "check_count": 8,
+      "passed": true,
+      "output": "offline-checks/validation.json"
+    },
+    "routing": {
+      "capability_count": 8,
+      "execution_status": "planned",
+      "current_record": "routing/routes_v2.json",
+      "superseded_record": "routing/routes.json",
+      "correction": "Original packet field named Markdown while hash was of JSON; explicit paired filenames/hashes now provided. Original record preserved."
+    }
+  },
+  "test_validation": {
+    "returncode": 0,
+    "observed": "557 passed in 13.99s",
+    "log": "system-checks/pytest_stdout.txt",
+    "execution_record": "system-checks/pytest_execution.json",
+    "adapter_candidate_promoted_unchanged": true
+  },
+  "protected_input_validation": {
+    "status": "unchanged",
+    "count": 16,
+    "record": "protected_inputs.json"
+  },
+  "actual_method_contributions": [
+    {
+      "method": "citation-management API contracts",
+      "available": true,
+      "downloaded_and_verified": true,
+      "pilot_executed": true,
+      "pilot_reviewed": true,
+      "research_effect": "Public metadata pagination, bounded counts and explicit failures; full-text and novelty remain unknown",
+      "review": "docs/github_source_review.json"
+    },
+    {
+      "method": "exploratory-data-analysis",
+      "available": true,
+      "downloaded_and_verified": true,
+      "pilot_executed": true,
+      "pilot_reviewed": true,
+      "research_effect": "Describe actual recorded CSV types, missing tokens and row bounds without survey inference",
+      "review": "workflow/tasks/github-source-review/attempt-001-0ac492e50ca2/outputs/review-usefulness-audit-attempt002.json"
+    },
+    {
+      "method": "openai jupyter-notebook",
+      "available": true,
+      "downloaded_and_verified": true,
+      "pilot_executed": true,
+      "pilot_reviewed": true,
+      "research_effect": "Scaffold and execute trusted provenance/uniqueness/df diagnostic cells; kernel/UI not tested",
+      "review": "workflow/tasks/github-source-review/attempt-001-0ac492e50ca2/outputs/review-usefulness-audit-attempt002.json"
+    },
+    {
+      "method": "scientific-writing existing checker",
+      "available": true,
+      "downloaded_and_verified": true,
+      "pilot_executed": true,
+      "pilot_reviewed": true,
+      "research_effect": "Detect this deliberate denominator mismatch and internally consistent demo record; actual claim review still needed",
+      "review": "workflow/tasks/github-source-review/attempt-001-0ac492e50ca2/outputs/review-usefulness-audit-attempt002.json"
+    },
+    {
+      "method": "Pandoc/CSL and citation-management offline tools",
+      "available": true,
+      "downloaded_and_verified": true,
+      "pilot_executed": true,
+      "pilot_reviewed": true,
+      "research_effect": "Three reference styles, missing title/year detection and duplicate removal; no source or claim verification",
+      "review": "workflow/tasks/github-source-review/attempt-001-0ac492e50ca2/outputs/review-usefulness-audit-attempt002.json"
+    },
+    {
+      "method": "scientific-critical-thinking",
+      "available": true,
+      "downloaded_and_verified": true,
+      "pilot_executed": "delegated_independent_appraisal_in_progress",
+      "pilot_reviewed": false,
+      "research_effect": "Conditional evidence appraisal for engineering reliability; scientific full-text review not executed",
+      "review": "docs/github_adapter_review.json"
+    }
+  ],
+  "limitations": [
+    "New query success is not completion of previous capped literature queries",
+    "PubMed count-stable drift cannot be completely detected; 10000 window and process-local quota limits remain",
+    "Only trusted generated Python notebook cells were executed, not Jupyter kernel/UI",
+    "No new full-text synthesis, formal experiment, novelty validation or Word/PPT visual acceptance",
+    "Independent review is within the current model family, not external peer review",
+    "Deep Research old screenshot identity remains matching_candidate"
+  ],
+  "pilot_directory": "studies\\survey_missingness\\workflow\\pilots\\github-capabilities",
+  "pilot_files_sha256": {
+    "protected_inputs.json": "e51f245b4b660875cceb98aeee8459d9b22647662dd66e9499f1c559cafcecdb",
+    "tool-validation-observations.json": "0c0e5bb520542fdf39e44c658f323774e7947553515825fca14e9e077e194d14",
+    "notebook\\provenance.json": "c8139699f742d9251e2f7a02a100feaef4ce7dabd312a48a2f41fc413f8cdc3e",
+    "notebook\\run_audit.ipynb": "647ab649c14c14b3b6c309889a5301d3e642c1339397554420e6b847cfffffa7",
+    "notebook\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "notebook\\stdout.txt": "09872a606c31da5525a809c31348b17a1b35d2d73f0ae901d2ad9ecb0165ed23",
+    "offline-checks\\consistency_bad_denominator.json": "95819415ec430999e37b08e96614dcea814db3e232d1f186f29cdd01932b9ac6",
+    "offline-checks\\consistency_bad_denominator_stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "offline-checks\\consistency_bad_denominator_stdout.txt": "cac9172ebf681e39d634c6a73bfff64248f2688230bcf7e9881d5729414b61be",
+    "offline-checks\\consistency_valid.json": "0b79d71008c5de254edb0f12185517161cdb4b23df9327f5cc8b81733d70274e",
+    "offline-checks\\consistency_valid_stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "offline-checks\\consistency_valid_stdout.txt": "df71aecb148dcb05093bac4c77e4bdf18620f78a74338c1358014aca9fc43375",
+    "offline-checks\\references_deduplicated.bib": "1d1a8f5a6e74cb3a7ecedf2d37c0a0878afb9863f8c43563263aaf0ffaae6990",
+    "offline-checks\\references_deduplicate_stderr.txt": "0ff4142b5c468ca09329e6ea1b0c956ce805cfe24d1370610e10008e985160fe",
+    "offline-checks\\references_deduplicate_stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "offline-checks\\references_duplicate.bib": "dafecfcef71071dd7948cedd21f3f84a660408435a3df438e458d39fe38ed71d",
+    "offline-checks\\references_invalid.bib": "b12dc348405a243e4d54566d8873730e7d66560e15d91dbb7705fc708be37acc",
+    "offline-checks\\references_invalid_report.json": "884e6b6cf89a5924662db68d586837d407daa8672e76bbf68b7d9d28e462e78b",
+    "offline-checks\\references_invalid_stderr.txt": "5d3c747fd1e736a68f8bc15a36ab9e6833f68434bcc2befc2b8b0e0f4a0b73da",
+    "offline-checks\\references_invalid_stdout.txt": "8da2a46c90e28eba9483610e077551e564e6b2bf1a4b395205a5e70def887ed6",
+    "offline-checks\\references_valid.bib": "2f37d5a50ef6c6f20e4696ebcf1a2e99ba7ce5950abe603aae7cc85a478eeb10",
+    "offline-checks\\references_valid_report.json": "71fca9338f58a463970b476d574b2cf606fbcb2389ab10d9c18852bed82ca612",
+    "offline-checks\\references_valid_stderr.txt": "c41822895e006f7929ca50302c3f8bd5c01a5f3969baebf8e13bcdd6efb2a3a0",
+    "offline-checks\\references_valid_stdout.txt": "49c937e94c19b92b992efd3fe23f92f729c557a04f4f7c359f5f5176133e6268",
+    "offline-checks\\validation.json": "fab36143ebdcd7112a7dad4969c9117deee0a49e3df3f253017e9d3cf5d22bca",
+    "profile\\profile.json": "9c661b08832abcdd55c9dba8c34f409f9527745193a918f7ed275708d628e33f",
+    "profile\\provenance.json": "86b1ddd5ae09056b805e050f858d40b17354f9e1c99aa5b4956dacc392f7f469",
+    "profile\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile\\stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pubmed\\0001_esearch.json": "6bdd4c3220d0eae6375d06bd02921a41b39e8228bfa678ebec83065b37ead82a",
+    "pubmed\\0002_esearch.json": "ffd1500de1e6d80085c04aa1de511a7f7a5db3a8b44254b33eea2fbec065628a",
+    "pubmed\\0003_esearch.json": "367c1bc90c665aae1d53ae507d40c49e56dff0d2b084093b1531735704d4cfdf",
+    "pubmed\\0004_efetch.xml": "7afaeaaf44615982a0ffa4f66575e64eae8e3f4133cbdabece789232bf90a2bb",
+    "pubmed\\manifest.json": "84e4758eb2d8d491592979837461561afcd8ca5a0db4ef2cffb4d5576ff9003a",
+    "pubmed\\records.json": "d42910a2f77901b8399608eeaff50c44947e0ecfb92a64668a07c95864532d02",
+    "pubmed\\requests.json": "548c18edefa9ff88c067e39facb21d7b6068f0e336aee623107b5cf21b06f08c",
+    "pubmed\\summary.json": "423eab9275666b831cb681238f115c49bb6c7119d4d453bcc828ad3cd45aa723",
+    "references-apa\\input.md": "348979b2ad907a0d170328df92d1353135ddd08e0e4fe90f023ada9760fba6d0",
+    "references-apa\\provenance.json": "690e4f6e8ae7d11c5fb88831492a878d3d7d6839ed1e14cdc28a7d50ae7013b0",
+    "references-apa\\references.csl.json": "d1a5599c1e8d1b6e4b1b877fe242742ca5abac74e6c98e6b3f99c7555711b1d3",
+    "references-apa\\references.md": "b7e5ce75d70d852b6c199f464ba23760f453cf81198b63671802c8a765101ec3",
+    "references-apa\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "references-apa\\stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "references-gbt7714\\input.md": "348979b2ad907a0d170328df92d1353135ddd08e0e4fe90f023ada9760fba6d0",
+    "references-gbt7714\\provenance.json": "7c92ddbad4c88773927832b2a865eb41240d6ec55a0b2cc4ffc1ef52ee445d64",
+    "references-gbt7714\\references.csl.json": "d1a5599c1e8d1b6e4b1b877fe242742ca5abac74e6c98e6b3f99c7555711b1d3",
+    "references-gbt7714\\references.md": "96a938d9b66d9818435fc5549c1e15a8c5bf66e1f9a80b18aa5a1d5768dc6774",
+    "references-gbt7714\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "references-gbt7714\\stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "references-vancouver\\input.md": "348979b2ad907a0d170328df92d1353135ddd08e0e4fe90f023ada9760fba6d0",
+    "references-vancouver\\provenance.json": "50e147b4d88cd02a64e81686f51ff995767f2eb85b6a3584d9cf0a4c695e2bfd",
+    "references-vancouver\\references.csl.json": "d1a5599c1e8d1b6e4b1b877fe242742ca5abac74e6c98e6b3f99c7555711b1d3",
+    "references-vancouver\\references.md": "a7b4a7ad95f83c2014df96b9d5456f56b501c01123dd16d9ab9cb74f8c85ca02",
+    "references-vancouver\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "references-vancouver\\stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "routing\\routes.json": "62dd0c8e2b5f9d84273aba094bb8a6af6d3252e32464e7366f4e52642a768261",
+    "routing\\routes_v2.json": "aed5db48052c0088f6df828f400f86db976942746020c1f81139f47faf8d163b",
+    "system-checks\\pytest_execution.json": "fbca2b6f89abad7f18968ebb1fca62ff67c25be9e2c0a0d00ab49b79f1953779",
+    "system-checks\\pytest_stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "system-checks\\pytest_stdout.txt": "7f718578001a73ffe8a509f7c3e1babb2aa0be8496362424def33c397145693a"
+  },
+  "coordinator_preparation_note": "Acquisition/adapter construction and early pilots were authorized preparatory work before this integration attempt. Their immutable actual execution/provenance logs are bound, not relabeled as newly run statistics.",
+  "revision": {
+    "supersedes": "workflow/tasks/github-integration/attempt-001-28ae83ea30d7/outputs/github_integration_validation.json",
+    "original_sha256": "25eba9f52d1c0cc9eb211a3f9adeecc167e804c70aab830d516e296c115ecce1",
+    "reason": "Parent rglob double-counted 6-file Gitlink submodule; each receipt owns disjoint physical original files",
+    "corrected_files": 904,
+    "corrected_bytes": 9452016,
+    "tests_repeated": false,
+    "why_no_retest": "Metadata counting/documentation only; source/config/code/pilot bytes unchanged"
+  }
+}

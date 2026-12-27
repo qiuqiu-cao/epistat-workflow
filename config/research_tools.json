@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "pandoc": {
+    "version": "3.12",
+    "release_url": "https://github.com/jgm/pandoc/releases/tag/3.12",
+    "archive_url": "https://github.com/jgm/pandoc/releases/download/3.12/pandoc-3.12-windows-x86_64.zip",
+    "archive_sha256": "2a77ebc2517d13e95056e76b1cd5b574cfe958ac61aa6058117d80c22ca19b79",
+    "published_at": "2026-09-29T06:30:47Z",
+    "downloaded_at": "2026-10-07T18:17:58.286989+00:00",
+    "archive_bytes": 42114462,
+    "format": "ZIP",
+    "executable": ".tools/pandoc/3.12/pandoc.exe",
+    "files": {
+      "COPYING.rtf": "b2e44b72220d84e7ec7d5c7ed2b76e42b2c239ae1f179a2a2a9a34d1e40f315e",
+      "COPYRIGHT.txt": "43575d901fd50cc06f49042b82f114667a82c17d63b429e99635ae9430c977c4",
+      "MANUAL.html": "901defa7019c673497d689eb6d0dca942a048a3da7a0de21656897f1761a21bf",
+      "pandoc.exe": "6543a474521423e9a61217ae518679ce7655d76ab59b2c3e17938ae7ce4ed6a3"
+    },
+    "license": "GPL-2.0-or-later",
+    "probe": "pandoc 3.12\nFeatures: +server +lua\nScripting engine: Lua 5.4\nUser data directory: C:\\Users\\Administrator\\AppData\\Roaming\\pandoc\nCopyright (C) 2006-2025 John MacFarlane. Web:  https://pandoc.org\nThis is free software; see the source for copying conditions. There is no\nwarranty, not even for merchantability or fitness for a particular purpose."
+  },
+  "csl": {
+    "repo": "citation-style-language/styles",
+    "commit": "0151fd1ed467ec54f4f2554d68fce9ccc6ff0118",
+    "license": "CC-BY-SA-3.0",
+    "attribution": "Citation Style Language project, https://citationstyles.org/; style authors/contributors retained unchanged",
+    "directory": "third_party/research-tools/csl",
+    "files": {
+      "nlm-citation-sequence.csl": {
+        "url": "https://raw.githubusercontent.com/citation-style-language/styles/0151fd1ed467ec54f4f2554d68fce9ccc6ff0118/nlm-citation-sequence.csl",
+        "git_blob_sha1": null,
+        "sha256": "492f7935df42054b33d515f7275122f419780df990ea35925dcbbff0fecf1137",
+        "bytes": 18126,
+        "format": ".csl",
+        "downloaded_at": "2026-10-07T18:17:53.078119+00:00"
+      },
+      "apa.csl": {
+        "url": "https://raw.githubusercontent.com/citation-style-language/styles/0151fd1ed467ec54f4f2554d68fce9ccc6ff0118/apa.csl",
+        "git_blob_sha1": null,
+        "sha256": "3917def5fc951b104d64216c3373096042368b9704ba269ca83c14ebaba889fc",
+        "bytes": 85817,
+        "format": ".csl",
+        "downloaded_at": "2026-10-07T18:17:55.438239+00:00"
+      },
+      "china-national-standard-gb-t-7714-2015-numeric.csl": {
+        "url": "https://raw.githubusercontent.com/citation-style-language/styles/0151fd1ed467ec54f4f2554d68fce9ccc6ff0118/china-national-standard-gb-t-7714-2015-numeric.csl",
+        "git_blob_sha1": null,
+        "sha256": "d9cd04f94bc21a99dc320d0a2230d5a1fb47e3634c17c5820cf975c40db3c0c7",
+        "bytes": 15530,
+        "format": ".csl",
+        "downloaded_at": "2026-10-07T18:17:56.837484+00:00"
+      },
+      "README.md": {
+        "url": "https://raw.githubusercontent.com/citation-style-language/styles/0151fd1ed467ec54f4f2554d68fce9ccc6ff0118/README.md",
+        "git_blob_sha1": null,
+        "sha256": "eeda35e6ab1c71ef74ba98e8d63f3f5c07e1b1c458b92d54cdd7515afcb1b04e",
+        "bytes": 6573,
+        "format": ".md",
+        "downloaded_at": "2026-10-07T18:17:58.284402+00:00"
+      }
+    },
+    "styles": {
+      "vancouver": "nlm-citation-sequence.csl",
+      "apa": "apa.csl",
+      "gbt7714": "china-national-standard-gb-t-7714-2015-numeric.csl"
+    }
+  }
+}

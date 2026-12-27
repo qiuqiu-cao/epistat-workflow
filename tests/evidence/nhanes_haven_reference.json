@@ -1,0 +1,19 @@
+{
+  "demo_rows": 9971,
+  "bpx_rows": 9544,
+  "bmx_rows": 9544,
+  "zero_mec_weights": 427,
+  "interview_only_n": 427,
+  "interview_only_weight_values": 0,
+  "bpx_systolic_zero_counts": [0, 0, 0],
+  "examined_positive_weight": 9544,
+  "adult_examined": 5474,
+  "bmi_missing_adults": 68,
+  "sbp_missing_adults": 159,
+  "adult_observed_bmi_sbp": 5263,
+  "analysis_domain_n": 5315,
+  "full_design_sbp_nonmissing": 7362,
+  "sbp_all_valid_mean": 120.39894050529747,
+  "sbp_adult_valid_mean": 125.46472248353716,
+  "haven_version": "2.5.5"
+}

@@ -1,0 +1,11 @@
+{
+  "skill_name": "ppt-master",
+  "version": "6.9.0",
+  "official_repository": "https://github.com/hugohe3/ppt-master",
+  "pinned_commit": "4478b1f46444",
+  "archive_sha256": "87a53ff8eafe766e0216e19ea46d36c550d0de2ed46abc8654a8e52e93b621e3",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025-2026 Hugo He",
+  "integrity_gate_status": "UNMODIFIED_OFFICIAL_DISTRIBUTION (scripts/attribution_guard.py exit 0)",
+  "workspace_bridge": "scripts/agy_workspace_bridge.py"
+}
