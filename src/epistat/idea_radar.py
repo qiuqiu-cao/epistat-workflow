@@ -19,7 +19,7 @@ import re
 import sys
 import tempfile
 import time
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 import xml.etree.ElementTree as ET
 
 import requests
@@ -1742,6 +1742,7 @@ def _search_text(record, *, context=False):
     if record.get("abstract_status") and (record.get("repo_full_name") or "github" in record.get("sources", [])):
         return record.get("repo_full_name", "")
     fields = [record.get("title"), _search_abstract(record)]
+    fields.extend(r["title"] for r in record.get("domestic_leads", []) if r["title"] != record.get("title"))
     if context:
         fields.extend((record.get("venue_or_registry"), record.get("status_note")))
     return " ".join(filter(None, fields))
@@ -2351,11 +2352,148 @@ def snowball_citations(
     return summary
 
 
+def _domestic_plan(text, zh_query, zh_method):
+    query = _clean_text(zh_query or text)
+    method = _clean_text(zh_method)
+    terms = list(dict.fromkeys(q for q in (query, method) if re.search(r"[\u4e00-\u9fff]", q)))
+    return dict(status="planned", skill="cnki-literature-review-skill", queries=terms,
+                channels=["journal", "thesis"], translation_required=query not in terms,
+                method_query_needed=method not in terms or method == query, evidence="UNVERIFIED")
+
+
+def _cnki_leads(path):
+    """Import located metadata only. A journal portal cannot attest to KNS coverage."""
+    if path is None:
+        return [], dict(status="not_collected", evidence="UNVERIFIED")
+    file = isolation.evidence_path(Path(path).absolute().parent, Path(path))
+    raw = file.read_bytes()
+    payload = core.strict_json(raw, label="cnki")
+    if not isinstance(payload, dict) or set(payload) != {"channel", "query", "date", "status", "gap", "records"}:
+        raise ValueError("Expected a CNKI search receipt")
+    channel, status, rows = payload["channel"], payload["status"], payload["records"]
+    if (not all(isinstance(v, str) for k, v in payload.items() if k != "records")
+            or channel not in ("kns", "journal_portal") or not payload["query"].strip()
+            or status not in ("retrieved", "partial", "blocked", "no_hits") or not isinstance(rows, list)
+            or (status in ("blocked", "no_hits") and rows) or (status == "retrieved" and not rows)
+            or (status in ("partial", "blocked") and not payload["gap"].strip())):
+        raise ValueError("Inconsistent CNKI search status or gap")
+    day = date.fromisoformat(payload["date"])
+    if day > date.fromisoformat(core.now()[:10]):
+        raise ValueError("Future search date")
+    leads = []
+    for row in rows:
+        if (not isinstance(row, dict) or not {"title", "url", "year", "kind"} <= row.keys()
+                or row.keys() - {"title", "url", "year", "kind", "doi"}
+                or not all(isinstance(v, str) and v.strip() for k, v in row.items() if k != "year")
+                or type(row["year"]) is not int or not 1000 <= row["year"] <= day.year + 1
+                or row["kind"] not in ("journal", "thesis")
+                or ("doi" in row and not re.fullmatch(r"10\.\d{4,9}/\S+", _normalize_doi(row["doi"])))):
+            raise ValueError("Invalid CNKI lead")
+        uri = urlparse(row["url"])
+        if (uri.scheme != "https" or not re.fullmatch(r"(?:[a-z0-9-]+\.)*cnki\.net", uri.netloc.lower())
+                or uri.fragment or uri.params or ";" in uri.path or "%" in uri.path
+                or not re.fullmatch(r"[a-zA-Z0-9_./~-]+", uri.path)
+                or any(k.casefold() not in {"dbcode", "dbname", "filename", "uniplatform", "language", "doi"}
+                       or not re.fullmatch(r"[a-zA-Z0-9_./~-]+", value)
+                       for k, value in parse_qsl(uri.query, keep_blank_values=True, strict_parsing=True))
+                or (channel == "kns" and uri.hostname not in {
+                    "kns.cnki.net", "kns8.cnki.net", "kns8s.cnki.net"})
+                or not uri.path.strip("/") or re.search(r"[\s\\]", row["url"])
+                or (channel == "journal_portal" and (row["kind"] != "journal"
+                                                     or not uri.netloc.lower().endswith(".cbpt.cnki.net")))):
+            raise ValueError("Expected a matching public CNKI record URL")
+        rec = _make_record(source="cnki", lane="domestic_lead", title=row["title"], abstract="",
+                           year=row["year"], published_date="", updated_date="", url=row["url"],
+                           doi=row.get("doi", ""), publication_type=row["kind"], status_note="metadata_only")
+        rec["domestic_leads"] = [row]
+        leads.append(rec)
+    binding = dict(payload, path=str(file), sha256=_sha256_bytes(raw), evidence="UNVERIFIED",
+                   coverage="journal_portal_only" if channel == "journal_portal" else "reported_search_only")
+    return leads, binding
+
+
+def _dataset_page(body, provider):
+    payload = core.strict_json(body, label=provider)
+    if provider == "openalex":
+        rows, count = payload["results"], payload["meta"]["count"]
+    else:
+        rows, count = payload["message"]["items"], payload["message"]["total-results"]
+    if not isinstance(rows, list) or type(count) is not int or count < len(rows):
+        raise ValueError("Invalid dataset page")
+    leads = []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("type") != "dataset":
+            continue
+        if provider == "openalex":
+            loc = row.get("primary_location") or {}
+            if not isinstance(loc, dict):
+                continue
+            title, doi = row.get("title"), row.get("doi")
+            url, hint = loc.get("landing_page_url") or row.get("id"), loc.get("license")
+        else:
+            titles = row.get("title")
+            title = titles[0] if isinstance(titles, list) and titles else None
+            doi, url, hint = row.get("DOI"), row.get("URL"), None
+        if (isinstance(title, str) and title.strip() and isinstance(url, str)
+                and re.match(r"^https?://[^\s/]+/", url, re.I)):
+            identifier = _normalize_doi(doi) if isinstance(doi, str) else ""
+            software_hint = "/cran.package." in identifier or row.get("subtype") == "software"
+            leads.append(dict(provider=provider, title=title, url=url, doi=identifier,
+                              license_hint=hint, eligibility="UNVERIFIED",
+                              check="distinguish_software_from_data" if software_hint else "verify_original_data"))
+    return leads, count, len(rows) - len(leads)
+
+
+def search_datasets(query, output, *, limit=10, transport=None, timeout=20, min_interval=0.35):
+    """Public concept search only. Preserve independent source counts, including failed searches."""
+    _positive_int(limit, "limit", 100)
+    if not isinstance(query, str) or not query.strip() or not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("Provide public search terms and a positive timeout")
+    isolation.check_io(core.ROOT, output=output)
+    folder = Path(output).resolve()
+    folder.mkdir(parents=True, exist_ok=False)
+    client = _RadarRequester(transport or _default_session(), folder / "raw", timeout, min_interval)
+    sources = {}
+    records = []
+    try:
+        for provider, url, params in (
+            ("openalex", "https://api.openalex.org/works", {"search": query, "per-page": limit}),
+            ("crossref", "https://api.crossref.org/works", {"query": query, "rows": limit}),
+        ):
+            log, body, error = client.get(provider, url, dict(params, filter="type:dataset"), "json")
+            if error:
+                sources[provider] = dict(status="failed", reason=log["status"])
+                continue
+            try:
+                leads, count, skipped = _dataset_page(body, provider)
+            except (ValueError, KeyError, TypeError) as exc:
+                sources[provider] = dict(status="failed", reason=f"invalid_response:{type(exc).__name__}")
+                continue
+            records.extend(leads)
+            sources[provider] = dict(total=count, shown=len(leads), skipped=skipped,
+                                     truncated=count > len(leads) + skipped,
+                                     status="partial" if skipped or (count and not leads) else "ok" if count else "no_hits")
+    finally:
+        if transport is None:
+            client.transport.close()
+    statuses = {s["status"] for s in sources.values()}
+    status = ("failed" if statuses == {"failed"} else "partial" if statuses & {"failed", "partial"}
+              else "ok" if records else "no_hits")
+    result = dict(status=status, query=query, sources=sources, records=records, scientific_approval="none",
+                  note="First page per provider. Verify codebook, overlap, version, license and access with the owner.")
+    artifacts = [*client.artifacts, _write_new_json(folder / "requests.json", client.logs),
+                 _write_new_json(folder / "datasets.json", result)]
+    _write_new_json(folder / "manifest.json", dict(kind="dataset_leads", created_at=core.now(), artifacts=artifacts))
+    return result
+
+
 def build_query_plan(
     *,
     output,
     query: str | None = None,
     facets: dict | None = None,
+    zh_query: str | None = None,
+    zh_method: str | None = None,
     strip_terms: list[str] | None = None,
     as_of: str | None = None,
 ) -> dict:
@@ -2445,6 +2583,7 @@ def build_query_plan(
         "scientific_approval": "none",
         "input_query": query,
         "input_facets": facets_clean,
+        "domestic_search": _domestic_plan(combined, zh_query, zh_method or facets_clean["method_mechanism"]),
         "angles": angles,
         "note": "Deterministic query expansion plan only. Refine synonyms/MeSH and run `epistat radar snowball` on anchor DOIs; running a plan does not verify novelty.",
     }
@@ -2457,6 +2596,11 @@ def build_query_plan(
         f"- **As-of:** `{cutoff.isoformat()}` | **Status:** `planned` / `UNVERIFIED`",
         "",
     ]
+    domestic = plan["domestic_search"]
+    lines += ["## 中文反证检索（待执行）", *[f"- {q}" for q in domestic["queries"]]]
+    if domestic["translation_required"] or domestic["method_query_needed"]:
+        lines.append("- 补充中文主题词、同义词和去除疾病或数据集名称后的机制检索词。")
+    lines += ["查知网期刊与学位论文，保存原件定位及受阻范围，用 --cnki 并入碰撞核对。", ""]
     for a in angles:
         srcs = ",".join(a["recommended_sources"])
         safe_q = _ps_escape(a["query"])
@@ -2725,6 +2869,8 @@ def _dedup_corpus_across_scans(items: list[dict]) -> list[dict]:
             continue
         existing = groups[label]
         _merge_record_fields(existing, rec)
+        if rec.get("domestic_leads"):
+            existing.setdefault("domestic_leads", []).extend(rec["domestic_leads"])
         existing["lane"] = _select_primary_lane(existing["lanes"])
         existing["is_active_work"] = bool(existing.get("is_active_work") or rec.get("is_active_work"))
         existing["is_recent_window"] = bool(existing.get("is_recent_window") or rec.get("is_recent_window"))
@@ -2740,6 +2886,7 @@ def check_overlap(
     output,
     *,
     top_k: int = 8,
+    cnki_path: str | Path | None = None,
     semantic: bool = False,
     include_local_studies: bool | None = None,
     exclude_studies: list[str] | None = None,
@@ -2753,6 +2900,9 @@ def check_overlap(
         raise ValueError("Local comparisons require an explicit --compare-study ID")
     if include_local_studies is False and named:
         raise ValueError("Cannot both select and disable comparison studies")
+    if cnki_path is not None:
+        isolation.check_io(project_root or core.ROOT, candidates_path, cnki_path, *scan_dirs, output=output)
+    domestic, receipt = _cnki_leads(cnki_path)
     cand_file = Path(candidates_path).resolve()
     if not cand_file.is_file():
         raise ValueError(f"Candidates file not found: {cand_file}")
@@ -2793,7 +2943,7 @@ def check_overlap(
             r.pop("active_hint", None)
             raw_corpus.append(r)
 
-    corpus = _dedup_corpus_across_scans(raw_corpus)
+    corpus = _dedup_corpus_across_scans(raw_corpus + domestic)
     if not corpus:
         raise ValueError("No prior-art or local study records available to compare against (after excluding self)")
 
@@ -2861,6 +3011,7 @@ def check_overlap(
                 "lane": doc.get("lane", "unknown"),
                 "lanes": doc.get("lanes", [doc.get("lane", "unknown")]),
                 "sources": doc.get("sources", []),
+                "domestic_leads": doc.get("domestic_leads", []),
                 "title": doc.get("title", ""),
                 "year": doc.get("year"),
                 "url": doc.get("url", ""),
@@ -2944,6 +3095,7 @@ def check_overlap(
             "top_external_matches": top_external_matches,
             "top_internal_matches": top_internal_matches,
             "top_matches": top_matches,
+            "top_domestic_matches": [m for m in external_scored if m["domestic_leads"]][:top_k],
         })
 
     # Intra-pool candidate proximity matrix (language-pair-calibrated passage:passage).
@@ -2989,6 +3141,7 @@ def check_overlap(
         "comparison_gaps": comparison_gaps,
         "abstract_review": _abstract_review(corpus),
         "scan_bindings": scan_bindings,
+        "domestic_search": receipt,
         "corpus_size": len(corpus),
         "semantic_mode": semantic_meta,
         "candidate_reports": candidate_reports,
@@ -3007,6 +3160,8 @@ def check_overlap(
 
     md_lines = [
         "# Candidate Prior-Art Collision & Intra-Pool Proximity Audit",
+        f"- CNKI {receipt['status']} ({receipt.get('coverage', 'unknown')}) · {len(domestic)} metadata leads. "
+        "No automatic originality or full-text credit.",
         "",
         f"- **Candidates Input:** `{cand_file.name}` (`sha256={cand_sha[:16]}...`)",
         f"- **Corpus Size (deduplicated):** {len(corpus)} records | **Offline E5 Semantic:** `{semantic_meta['enabled']}` | **Excluded self studies:** `{', '.join(sorted(excluded)) or 'none'}`",
@@ -3899,7 +4054,14 @@ def main(argv=None) -> int:
     p_snow.add_argument("--timeout", type=float, default=20.0)
     p_snow.add_argument("--output", required=True, help="New output directory")
 
+    datasets = sub.add_parser("datasets", help="Look up public dataset metadata in OpenAlex and Crossref")
+    datasets.add_argument("--query", required=True, help="Public keywords only")
+    datasets.add_argument("--limit", type=int, default=10)
+    datasets.add_argument("--timeout", type=float, default=20)
+    datasets.add_argument("--output", required=True)
     p_plan = sub.add_parser("query-plan", help="Generate a 5-angle adversarial prior-art & active-work query plan")
+    p_plan.add_argument("--zh-query")
+    p_plan.add_argument("--zh-method")
     p_plan.add_argument("--query", help="Draft topic or hypothesis text")
     p_plan.add_argument("--facets", help="Optional JSON file containing 6 candidate facets")
     p_plan.add_argument("--strip-term", action="append", default=[], help="Extra dataset/disease terms to strip")
@@ -3907,6 +4069,7 @@ def main(argv=None) -> int:
     p_plan.add_argument("--output", required=True, help="New output directory")
 
     p_ov = sub.add_parser("check-overlap", help="Run local facet-level, lexical, and optional calibrated offline E5 collision audit")
+    p_ov.add_argument("--cnki", help="Located Chinese metadata and search gaps in JSON")
     p_ov.add_argument("--candidates", required=True, help="Path to cycle.json, initial_pool.json, or candidates JSON")
     p_ov.add_argument("--scan", dest="scans", action="append", required=True, help="Verified radar scan/snowball directory (repeatable)")
     p_ov.add_argument("--output", required=True, help="New output directory")
@@ -3927,7 +4090,12 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         isolation.check_io(core.ROOT, getattr(args, "candidates", None), getattr(args, "study_dir", None),
-                           getattr(args, "facets", None), *getattr(args, "scans", []), output=args.output)
+                           getattr(args, "cnki", None), getattr(args, "facets", None),
+                           *getattr(args, "scans", []), output=args.output)
+        if args.action == "datasets":
+            result = search_datasets(args.query, args.output, limit=args.limit, timeout=args.timeout)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 1 if result["status"] == "failed" else 0
         if args.action == "quick":
             raw_sources = args.sources.strip()
             if not raw_sources:
@@ -4010,7 +4178,7 @@ def main(argv=None) -> int:
             result = build_query_plan(
                 output=args.output,
                 query=args.query,
-                facets=facets,
+                facets=facets, zh_query=args.zh_query, zh_method=args.zh_method,
                 strip_terms=args.strip_term,
                 as_of=args.as_of,
             )
@@ -4022,7 +4190,7 @@ def main(argv=None) -> int:
                 args.candidates,
                 args.scans,
                 args.output,
-                top_k=args.top_k,
+                top_k=args.top_k, cnki_path=args.cnki,
                 semantic=args.semantic,
                 include_local_studies=False if args.no_local_studies else None,
                 exclude_studies=args.exclude_study, compare_studies=args.compare_study,

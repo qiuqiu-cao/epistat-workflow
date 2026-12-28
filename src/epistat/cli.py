@@ -69,7 +69,7 @@ def _resolve_study(name: str):
 def main() -> None:
     from .isolation import WriteBoundary, research_command
     # General tools have no authority to create or update raw data, seals or review records.
-    generic = {"visual-qa", "topic-check", "branch-explore", "r-sandbox", "writing-render", "preflight",
+    generic = {"bounds", "visual-qa", "topic-check", "branch-explore", "r-sandbox", "writing-render", "preflight",
                "domain-estimate", "autopilot", "blind-envelope", "radar", "benchmark", "env", "eval-suite",
                "train-prep", "live-bench", "research-eval", "claim-check"}
     try:
@@ -172,7 +172,7 @@ def _dispatch() -> None:
     p.add_argument("--query", action="append", required=True, help="Public PubMed query for this study (repeatable)")
     p.add_argument("--no-seed-pmids", action="store_true", help=argparse.SUPPRESS)  # Legacy explicit option, now always true.
     p = sub.add_parser("radar", add_help=False, help="Multi-source prior-art/active-work radar, quick thinking check, citation snowballing, and local overlap audit")
-    p.add_argument("radar_args", nargs=argparse.REMAINDER, help="Subcommand and arguments (quick, scan, snowball, query-plan, check-overlap, export-evidence)")
+    p.add_argument("radar_args", nargs=argparse.REMAINDER, help="Subcommand and arguments (quick, scan, snowball, query-plan, datasets, check-overlap, export-evidence)")
     p = sub.add_parser("simulate", help="Run/resume simulation and generate report in one command")
     p.add_argument("study"); p.add_argument("--profile", choices=["smoke", "demo", "formal"], default="smoke"); p.add_argument("--resume")
     p.add_argument("--review", help="Reviewed protocol/reviews ID; required for formal simulation")
@@ -185,6 +185,9 @@ def _dispatch() -> None:
                                ("plan-review", "Prepare a pending formal-plan review tied to file fingerprints"),
                                ("index", "Build a local literature/evidence index without external services")]:
         p = sub.add_parser(command, help=help_text); p.add_argument("study")
+        if command == "plan-review":
+            p.add_argument("--empirical", action="store_true", help="Bind a general study to an empirical protocol")
+            p.add_argument("--new-review", action="store_true", help="Explicitly request a separate empirical review")
         if command == "index": p.add_argument("--mode", choices=["lexical", "hybrid"], default="lexical")
     p = sub.add_parser("search", help="Retrieve local evidence with source locations; retrieval is not verification")
     p.add_argument("study"); p.add_argument("query"); p.add_argument("--limit", type=int, default=5)
@@ -237,8 +240,75 @@ def _dispatch() -> None:
         if name in {"start", "resume"}: t.add_argument("--actor", required=True)
         if name == "resume": t.add_argument("--actor-state", choices=["interrupted", "running", "failed"], default="interrupted")
         if name != "status": t.add_argument("--expected-revision", type=int)
+    sub.add_parser("bounds", help="Check binary missing-outcome sensitivity from JSON on stdin")
+    p = sub.add_parser("selection", help="Check evidence for a cycle or compare data sources")
+    p.add_argument("study")
+    opts = p.add_mutually_exclusive_group(required=True)
+    opts.add_argument("--cycle")
+    opts.add_argument("--blind-pool", metavar="CYCLE", help="First-read packet covering every initial candidate")
+    opts.add_argument("--explore", metavar="CYCLE", help="Print neutral, independent discovery requests for a prepared cycle")
+    opts.add_argument("--blind-request", help="Print only neutral locators for early independent review")
+    opts.add_argument("--scout", help="Pre-data question, predictions and resource dictionaries under protocol/")
+    opts.add_argument("--sources", help="Study-relative JSON with one proposal and source mappings")
+    p = sub.add_parser("empirical", help="Inspect, run, finish, export or verify an empirical analysis")
+    p.add_argument("action", choices=["inspect", "run", "finish", "export", "verify"])
+    p.add_argument("study")
+    p.add_argument("--review")
     args = parser.parse_args()
     try:
+        if args.command == "bounds":
+            from .core import strict_json
+            from .identification import probe
+            raw = sys.stdin.read(65537)
+            if len(raw) > 65536:
+                raise ValueError("Expected one compact aggregate contrast")
+            print(json.dumps(probe(strict_json(raw)), ensure_ascii=False, indent=2))
+            return
+        if args.command == "selection":
+            from . import selection
+            study, _ = _resolve_study(args.study)
+            if args.scout is not None or args.blind_request is not None:
+                from . import core as scout_core
+                from .scouting import scout
+                name = args.scout if args.scout is not None else args.blind_request
+                if not name.startswith("protocol/") or not name.endswith(".json"):
+                    raise ValueError("Use a study protocol JSON")
+                source = selection.artifact(study, name)
+                content = source.read_bytes()
+                proposal = scout_core.strict_json(content, label="scout")
+                if isinstance(proposal, dict) and "follow_up_of" in proposal:
+                    from .discovery import drive
+                    previous = drive(study)
+                    if (proposal["follow_up_of"] != previous["plan_sha256"]
+                            or previous.get("chronology") != "recorded"
+                            or "reentry" not in previous["follow_up"] or not previous["original_order_intact"]):
+                        raise ValueError("Follow-up needs the matching sealed outcome and intact history")
+                    prior = previous["follow_up"]["reentry"]
+                    result = scout(proposal, known_cohorts=prior.get("cohorts", []))
+                    result["prior_binding"] = "matched_seal"
+                    result["prior_review"] = previous["follow_up"]["pending_reviews"]
+                else:
+                    result = scout(proposal)
+                if args.blind_request is not None:
+                    result = result["blind_request"]
+                import hashlib
+                result["input_sha256"] = hashlib.sha256(content).hexdigest()
+            elif args.blind_pool is not None:
+                from .competition import blind_pool
+                result = blind_pool(study, args.blind_pool)
+            elif args.explore is not None:
+                from .competition import requests
+                result = requests(study, args.explore)
+            elif args.cycle is not None:
+                result = selection.assess(study, args.cycle)
+            else:
+                result = selection.compare_sources(study, json_read(selection.artifact(study, args.sources)))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return
+        if args.command == "empirical":
+            from .empirical import dispatch
+            print(json.dumps(dispatch(study_path(args.study), args.action, args.review), ensure_ascii=False, indent=2))
+            return
         if args.command == "domain-estimate":
             import subprocess
             from tempfile import TemporaryDirectory
@@ -277,6 +347,12 @@ def _dispatch() -> None:
                 raise SystemExit(1)
             return
         if args.command == "plan-review":
+            if args.empirical:
+                from .empirical import request_review
+                print(f"REVIEW={request_review(study_path(args.study), new=args.new_review)}")
+                return
+            if args.new_review:
+                raise ValueError("--new-review is specific to --empirical")
             from .review import create_plan_review
             study, config = load_config(args.study)
             print(f"REVIEW={create_plan_review(study, config)}"); return

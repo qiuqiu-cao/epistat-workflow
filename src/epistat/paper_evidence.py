@@ -257,7 +257,7 @@ def summary(report):
                       denominator_check="核对分母与时间尺度",
                       scale_check="核对数值倍率",
                       check_source_passage="回查引文原文", unlocated_reference="引文待定位", unknown_binding="未登记字段",
-                      modified_binding="字段外添加符号", ambiguous="多个同值字段", untraced="数值待定位",
+                      modified_binding="字段被拼接或额外修饰", ambiguous="多个同值字段", untraced="数值待定位",
                       malformed_binding="字段标记不完整")
         for item in review["issues"]:
             lines.append(f"- L{item['line']}  {item['code']}  {item['advice']}")
@@ -293,6 +293,10 @@ def summary(report):
                   f"历史记录 {case['history_entries']} 条，其中中断 {case['interrupted_attempts']} 条，"
                   f"曾记录问题 {case['unresolved_at_prior_review']} 条。"]
         if "estimand" not in case:
+            if "recalculation" in case:
+                check = case["recalculation"]
+                method = "独立算术核对" if check["method"] == "exact_csv_arithmetic" else "双份 R 执行结果比对"
+                lines.append(f"{method}一致。仍须独立检查数据来源、研究设计和方法，不据此认定事实。")
             lines.append("本案只提供本地文件定位，未提取私人结果数字。")
             continue
         lines += ["", case["question"], case["estimand"], case["baseline"], case["decision"],
@@ -302,6 +306,8 @@ def summary(report):
             decision_text = {True: "符合预设条件", False: "不符合预设条件", None: "证据不足，无法判定"}[row["consistent"]]
             lines.append(f"- {decision_text}。{row['meaning']}  {row['left']} {row['observed_left']}，"
                          f"{row['right']} {row['observed_right']}。")
+            if "right_to_left_scale" in row:
+                lines.append(f"  上面列的是原值。判定前右值乘以 {row['right_to_left_scale']}，容差按左侧单位。")
             if "interval" in row:
                 lines.append(f"  左减右的区间 [{row['observed_lower']}, {row['observed_upper']}]，"
                              f"{row['interval']['basis']}。判据 {row['expect']}，界值 {row['tolerance']}。")

@@ -27,7 +27,7 @@
 | 原行号 | 原条款核心要求 | 归类 | 强制落点 / 保留位置 |
 |---|---|---|---|
 | L3 | 流行病与卫生统计学研究定位；Codex 检索/决策/写作 + Python 编排 + R 推断；例行修复、公开下载及样例实验已授权 | **C** | 保留在 `AGENTS.md` 顶部 |
-| L7 | 可编辑成果只保留一份当前最佳版本；通过检查且更优后直接替换原路径；禁新增 `v2`/`v3`/时间戳/`backup`/“最终版”副本；日期更新不代表质量更好 | **B + C** | `scripts/repo_guard.py` 规则 `VER001`（含时间戳正则；历史基线白名单见 `config/repo_guard_baseline.json`，新增违规即拦）+ `AGENTS.md` 保留原则 |
+| L7 | 可编辑成果只保留一份当前最佳版本；通过检查且更优后直接替换原路径；禁新增 `v2`/`v3`/时间戳/`backup`/“最终版”副本；日期更新不代表质量更好 | **B + C** | `scripts/repo_guard.py` 规则 `VER001`（含时间戳正则；历史基线白名单见 `config/repo_guard_baseline.json`，新增违规即拦。固定入口 studies/研究/protocol/idea_cycles/轮次/cycle_final.json 仅在本题身份、第二版已完成状态与同目录计划初池的路径和字节绑定一致时排除文件名误报。仍须独立进行内容验收）+ `AGENTS.md` 保留原则 |
 | L8 | 替换前核对正确性/完整性/证据支持及必要测试/内容/视觉审查；待审新版可临时并存；不如旧版则保留旧版并清理落选候选；替换后清理旧产物与临时目录并同步入口、引用路径与校验值 | **A + D + C** | `scripts/storage_cleanup.py` + `AGENTS.md` 完整保留替换前后审查与回退清理规则 |
 | L9 | 原始数据、文献原件、运行/源码快照、审查依据与失败分母保留；不同研究、不同实验设定和独立重复不可互相覆盖；不得覆写旧运行身份或伪造哈希；允许不改内容的透明压缩 | **A + B + C** | `src/epistat/data.py`、`documents.py:_immutable`、`workflow.py:audit_runs`、`storage_cleanup.py`；新增 `RAW001`、`contracts.RawDownloadReceipt`、`contracts.StatisticalResultContract`；研究不可互覆与透明压缩原则保留在 `AGENTS.md` |
 | L10 | 旧任务仅保留当前成果/审查依赖的材料及精简操作记录；不再无条件保留所有旧 attempt 完整临时工作区；账本 `running` 任务及其工作区不参与清理 | **A + C** | `scripts/storage_cleanup.py:active_paths, task_dependencies`、`src/epistat/tasks.py`；原则摘要保留在 `AGENTS.md` |

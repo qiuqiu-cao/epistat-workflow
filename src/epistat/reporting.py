@@ -33,6 +33,8 @@ def flatten_checkpoints(run):
     for path, checkpoint in checkpoints(run, signature["config"], signature["profile"]):
         for record in checkpoint["records"]:
             row = {k: checkpoint[k] for k in ["scenario", "mechanism", "rate", "replicate", "sample_seed", "sample_n", "population_n", "missing_fraction"]}
+            if "missing_seed" in checkpoint:
+                row.update(missing_seed=checkpoint["missing_seed"], mi_seed=checkpoint["mi_seed"])
             row.update({k: v for k, v in record.items() if k not in ["warnings", "imputation_events", "imputation_basis", "imputation_diagnostics"]})
             row["warnings"] = str(record.get("warnings", [])); row["imputation_events"] = str(record.get("imputation_events", []))
             row["imputation_basis"] = str(record.get("imputation_basis", {}))

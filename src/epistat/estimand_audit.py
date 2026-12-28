@@ -120,7 +120,7 @@ def context(summary, source, sha256):
     return {"selected": evidence, "alternatives": {k: sorted(v) for k, v in alternatives.items()}}
 
 
-def _labels(body):
+def _labels(body, *, fields=FIELDS):
     # Explicit lines and two-column rows only. Never infer the scope of a narrative paragraph.
     section = "unspecified"
     for n, line in enumerate(body.splitlines(), 1):
@@ -145,8 +145,8 @@ def _labels(body):
         value = cells[1].strip()
         if value.startswith("**") and value.endswith("**") and len(value) > 4:
             value = value[2:-2].strip()
-        if name in FIELDS:
-            yield n, FIELDS[name], value, section
+        if name in fields:
+            yield n, fields[name], value, section
 
 
 def inspect(body, scope):

@@ -19,11 +19,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
 import re
 import tempfile
+import unicodedata
 from typing import Any
 from xml.sax.saxutils import escape as xml_escape
 import zipfile
@@ -116,12 +118,33 @@ def validate_packet(data: bytes) -> tuple[dict[str, dict[str, Any]], dict[str, l
     return facts, required
 
 
+# Remove nonprinting characters and inline markup before looking for numeric joins.
+# Preserve real prose, Chinese punctuation, ordinary separators and interval dashes.
+_INLINE = re.compile(r"<!--.*?-->|</?[a-z][\w:-]*(?:\s+[^<>]*)?/?>", re.I | re.S)
+_CONTINUATION = re.compile(r"[.．﹒,٫٬'’]|[eEｅＥ][+＋−\-－]?")
+
+
+def _visible(fragment: str) -> str:
+    text = html.unescape(_INLINE.sub("", fragment))
+    return "".join(c for c in text if c not in "*_\x60\\"
+                   and unicodedata.category(c) not in ("Cf", "Mn", "Me")
+                   and not (c != " " and unicodedata.category(c) == "Zs"))
+
+
 def numeric_modifier(text: str, match: re.Match[str], *, offset: int = 0) -> bool:
     """A literal sign/percent changes the bound display. Permit a dash between interval endpoints."""
     if match[1] != "number":
         return False
-    prefix = text[:offset + match.start()].rstrip()
-    suffix = text[offset + match.end():].lstrip()
+    end = offset + match.end()
+    following = TOKEN.search(text, end)
+    gap = _visible(text[end:following.start() if following else None])
+    if following and following[1] == "number" and (not gap or _CONTINUATION.fullmatch(gap)):
+        return True
+    start = offset + match.start()
+    # Retain the previous full token for the interval endpoint exception.
+    previous = text.rfind("{{", 0, start)
+    prefix = _visible(text[max(0, previous):start]).rstrip()
+    suffix = gap.lstrip()
     if suffix.startswith(("%", "％", "‰", "‱")):
         return True
     if prefix.endswith(("+", "＋", "−", "-", "－")):
@@ -161,7 +184,7 @@ def render_markdown(
             if line[: match.start()].endswith("{") or line[match.end() :].startswith("}"):
                 raise ValueError(f"{label}:{line_no}: malformed placeholder")
             if numeric_modifier(template, match, offset=line_start):
-                raise ValueError(f"{label}:{line_no}: bind the numeric sign and percentage in the result display")
+                raise ValueError(f"{label}:{line_no}: separate numeric fields and bind signs and percentages in the result display")
             parts.append(literal(cursor, match.start()))
             kind, key = match.groups()
             if kind != "number" or key not in facts:

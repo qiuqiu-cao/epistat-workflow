@@ -1,4 +1,4 @@
-"""Recommend bounded, pinned local skill references for explicit task facts.
+"""Recommend bounded, pinned local skill references for study stage and explicit task facts.
 
 This reads only the advisor registry and the selected SKILL.md bytes for hashing.
 It does not execute a skill, inspect study data, invoke a network, or approve science.
@@ -79,8 +79,9 @@ def available_facts(project: Path) -> list[dict]:
     return result
 
 
-def recommend(project: Path, stage: str, facts: list[str] | None = None, *, root: Path | None = None) -> dict:
-    """Return recommendations only for explicitly declared fact/stage pairs."""
+def recommend(project: Path, stage: str, facts: list[str] | None = None, *, root: Path | None = None,
+              international_only: bool = False) -> dict:
+    """Use a bilingual default for open searches. Explicit queries ask for matching facts only."""
     if stage not in STAGES:
         raise ValueError("Unknown stage: " + str(stage))
     if facts is None:
@@ -89,6 +90,11 @@ def recommend(project: Path, stage: str, facts: list[str] | None = None, *, root
         raise ValueError("Facts must be an array of registered fact names")
     facts = list(dict.fromkeys(facts))
     catalog, registry, registry_sha = read_catalog(project)
+    if international_only and "chinese_literature" in facts:
+        raise ValueError("Conflicting search scope")
+    default_cnki = not facts and not international_only and stage in {"idea", "literature"}
+    if default_cnki:
+        facts.append("chinese_literature")
     unknown = set(facts) - {row["fact"] for row in catalog["skills"]}
     if unknown:
         raise ValueError("Unknown task fact(s): " + ", ".join(sorted(unknown)))
@@ -115,7 +121,7 @@ def recommend(project: Path, stage: str, facts: list[str] | None = None, *, root
             observed = digest(candidate)
             status = "available" if observed == row["expected_sha256"] else "changed"
         suggestions.append({**row, "path": str(candidate), "observed_sha256": observed, "status": status,
-                            "reason": "Explicit fact '" + row["fact"] + "' applies to stage '" + stage + "'",
+                            "reason": "Early bilingual prior-art check" if default_cnki else "Explicit fact '" + row["fact"] + "' applies to stage '" + stage + "'",
                             "recommendation": "optional_only" if status == "available" else "unavailable_do_not_auto_use",
                             "content_review": "not_asserted", "execution_status": "planned"})
     return {"schema_version": 1, "stage": stage, "facts": facts, "skills_root": str(skill_root),
@@ -131,10 +137,11 @@ def main() -> int:
     sub.add_parser("list", help="List supported task facts and applicable stages")
     choose = sub.add_parser("recommend", help="Suggest optional references from explicit facts")
     choose.add_argument("--stage", required=True)
+    choose.add_argument("--international-only", action="store_true")
     choose.add_argument("--fact", action="append", default=[])
     args = parser.parse_args()
     try:
-        value = {"facts": available_facts(ROOT), "execution_status": "planned"} if args.action == "list" else recommend(ROOT, args.stage, args.fact)
+        value = {"facts": available_facts(ROOT), "execution_status": "planned"} if args.action == "list" else recommend(ROOT, args.stage, args.fact, international_only=args.international_only)
         print(json.dumps(value, ensure_ascii=True, indent=2))
         return 0
     except (OSError, ValueError, TypeError, KeyError) as exc:

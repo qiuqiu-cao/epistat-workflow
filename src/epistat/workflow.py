@@ -354,21 +354,37 @@ def audit_claims(
 
 
 def audit_raw(study):
+    from .data import TABLES, verified_table
     manifest = study / "data/raw/download_manifest.json"
     if not manifest.exists():
+        if any((manifest.parent / (name + ".xpt")).exists() for name in TABLES):
+            return {"status": "fail", "files": []}, [
+                {"code": "raw_integrity", "artifact": "manifest", "detail": ["missing_receipt"]}]
         return {"status": "not_downloaded", "files": []}, []
     files, issues = [], []
-    for name, record in core.json_read(contained(study, manifest))["files"].items():
+    metadata = core.json_read(contained(study, manifest))
+    if metadata.get("is_simulated_fallback", False) is not False:
+        issues.append({"code": "raw_integrity", "artifact": "manifest", "detail": ["simulated_fallback"]})
+    records = metadata["files"]
+    if not isinstance(records, dict) or records.keys() != set(TABLES):
+        issues.append({"code": "raw_integrity", "artifact": "manifest", "detail": ["incomplete_or_unknown_tables"]})
+        if not isinstance(records, dict):
+            return {"status": "fail", "files": []}, issues
+    for name, record in records.items():
+        if not isinstance(record, dict):
+            record = {}
         if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
             raise ValueError("Invalid raw manifest name")
         file = contained(study, manifest.parent / f"{name}.xpt")
         ok = file.is_file() and core.digest(file) == record.get("sha256")
         fields = ["url", "documentation", "downloaded_at", "sha256", "format"]
         missing = [key for key in fields if not record.get(key)]
+        try:
+            verified_table(file, record)
+        except ValueError:
+            issues.append({"code": "raw_integrity", "artifact": name, "detail": missing or ["invalid_receipt_or_xpt"]})
         files.append({"name": name, "sha256_matches": ok, "missing_provenance": missing,
                       "url": record.get("url"), "documentation": record.get("documentation")})
-        if not ok or missing:
-            issues.append({"code": "raw_integrity", "artifact": name, "detail": missing})
     return {"status": "pass" if files and not issues else "fail", "files": files}, issues
 
 

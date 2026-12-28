@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 import sys
 
-from . import challenge, convergence as loop, core, discovery, source_chain, tasks
+from . import challenge, convergence as loop, core, discovery, recalculation, source_chain, tasks
 
 INVALID = (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, tasks.TaskConflict)
 
@@ -228,6 +228,7 @@ def _paused(study):
 def inspect_study(study, *, _revising=None):
     study = Path(study).resolve(strict=True)
     actions, blockers, cases = [], [], []
+    paired, reviewed = {}, []
     if _paused(study):
         blockers.append(dict(reason="paper_handoff_paused", source="STATUS.md"))
     saved = _local(study, "workflow/finish/current.json")
@@ -289,7 +290,20 @@ def inspect_study(study, *, _revising=None):
                                             ledger=path.relative_to(study).as_posix(), ledger_sha256=sha))
                     continue
                 if action == "checked":
-                    cases.append(_material(study, case, state, plan))
+                    reviewed.append(case)
+                    if plan is None and "reference_code" in state["files"]:
+                        paired[case] = (state, _material(study, case, state, plan))
+                        continue
+                    replay = None
+                    if plan is None:
+                        reason, replay = recalculation.check(study, state)
+                        if reason:
+                            blockers.append(dict(case=case, reason=reason))
+                            continue
+                    item = _material(study, case, state, plan)
+                    if replay:
+                        item["recalculation"] = replay
+                    cases.append(item)
                     continue
             if action not in ("repair", "recover", "change_strategy", "review"):
                 raise ValueError("Unknown dry action")
@@ -298,6 +312,7 @@ def inspect_study(study, *, _revising=None):
                                 ledger=path.relative_to(study).as_posix(), ledger_sha256=sha))
         except INVALID as exc:
             blockers.append(dict(case=case, reason="revalidate_evidence", detail=str(exc)))
+    recalculation.compare_native(study, paired, cases, blockers)
     try:
         decision = _discovery(study, actions, blockers, _revising)
     except INVALID as exc:
@@ -341,7 +356,8 @@ def inspect_study(study, *, _revising=None):
     for key in missing:
         ledgers[key] = previous.get(key)
     result = dict(study=study.name, actions=actions, blockers=blockers, ledgers=ledgers, pins=pins, seals=seals,
-                  checked_cases=[item["case"] for item in cases],
+                  checked_cases=reviewed,
+                  recalculated_cases=[item["case"] for item in cases if "recalculation" in item],
                   status="continue" if actions else "blocked" if blockers else "ready_for_user",
                   manuscript_author="Gemini", coordinator="GPT", sent=False, formal_review_effect="none",
                   scientific_approval="UNVERIFIED")

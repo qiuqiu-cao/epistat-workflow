@@ -157,7 +157,7 @@ def study_directory(project, study):
     return directory
 
 
-def prepare(project, study, name, as_of):
+def prepare(project, study, name, as_of, *, fixed_question=None):
     project = Path(project).resolve()
     directory = study_directory(project, study)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", name):
@@ -177,6 +177,11 @@ def prepare(project, study, name, as_of):
     cycle = read_json(template)
     cycle.update(study=study, as_of=as_of, execution_status="planned",
                  scientific_review_status="UNVERIFIED")
+    if fixed_question is not None:
+        from epistat.convergence import _has_evidence
+        if not _has_evidence(fixed_question) or "competition" not in cycle:
+            raise ValueError("Specify the actual user question on a supported template")
+        cycle["competition"].update(mode="fixed", question=fixed_question)
     folder.mkdir(parents=True, exist_ok=False)
     bindings = folder / "bindings"
     bindings.mkdir()
@@ -192,6 +197,8 @@ def prepare(project, study, name, as_of):
                                         "sha256": sha256(target)}
     cycle["baseline_binding"] = None
     write_new(folder / "cycle.json", cycle)
+    if "competition" in cycle:
+        write_new(bindings / "preparation.json", {"cycle": name, "sha256": sha256(folder / "cycle.json")})
     return folder / "cycle.json"
 
 
@@ -540,6 +547,12 @@ def validate_cycle(project, study, cycle, *, baseline=None):
             elif is_v2 and tv != 2:
                 error("schema_version 2 cycle requires a schema_version 2 bound template")
 
+    previous_format = not (isinstance(binding, dict) and isinstance(bound.get("template"), dict)
+                           and "competition" in bound["template"])
+    if not previous_format and "competition" not in cycle:
+        error("Current template requires independent competition")
+    if previous_format and "competition" in cycle:
+        error("Prepare a new competition-enabled cycle, do not relabel old records")
     supplied_baseline = baseline
     frozen_baseline = None
     if complete or cycle.get("baseline_binding") is not None:
@@ -580,7 +593,10 @@ def validate_cycle(project, study, cycle, *, baseline=None):
     for key, item in candidates.items():
         if not in_known(item.get("novelty_status"), {"PROVISIONAL", "UNKNOWN"}):
             error(key + ": unsupported novelty status; use PROVISIONAL or UNKNOWN")
-        if not in_known(item.get("decision"), DECISIONS):
+        if not previous_format and key.strip().casefold() == "tie":
+            error("Reserved comparison keyword cannot identify a candidate: tie")
+        pending = not complete and not previous_format and item.get("decision") == "investigate"
+        if not pending and not in_known(item.get("decision"), DECISIONS):
             error(key + ": invalid decision")
         if complete:
             required(item, CANDIDATE_FIELDS, key)
@@ -1085,6 +1101,13 @@ def validate_cycle(project, study, cycle, *, baseline=None):
                                 if not _facet_revision_chain_matches(revisions, key, fk, before["facets"].get(fk), after_facets.get(fk)):
                                     error(f"{key}.facets.{fk}: changed without exact before/after revision record")
 
+    if complete and not previous_format and not errors:
+        from epistat import competition
+        try:
+            competition.validate(directory, cycle, baseline)
+        except (ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as exc:
+            error("Invalid competition evidence: " + str(exc))
+
     return {
         "ok": not errors,
         "schema_version": schema_version,
@@ -1110,6 +1133,7 @@ def main():
     start.add_argument("--study", required=True)
     start.add_argument("--name", required=True)
     start.add_argument("--as-of", required=True)
+    start.add_argument("--fixed-question", help="Exact user-specified question only. Omit for autonomous discovery.")
     check = sub.add_parser("validate")
     check.add_argument("--study", required=True)
     check.add_argument("--input", required=True)
@@ -1123,7 +1147,7 @@ def main():
             directory = study_directory(ROOT, args.study)
             isolation.bind_study(directory)
             if args.command == "prepare":
-                result = {"packet": str(prepare(ROOT, args.study, args.name, args.as_of)),
+                result = {"packet": str(prepare(ROOT, args.study, args.name, args.as_of, fixed_question=args.fixed_question)),
                           "execution_status": "planned", "scientific_review_status": "UNVERIFIED"}
             else:
                 isolation.check_io(ROOT, directory, args.input, args.baseline, output=args.output)

@@ -1085,3 +1085,60 @@ def test_reading_uses_all_original_hits_in_either_order(api, retrospective_searc
     core.json_write(study / "literature/records.json", [{"source_id": "article", "pmid": "222", "doi": hit["doi"]}])
     bad = api.validate_cycle(project, "example", cycle)
     assert not bad["ok"] and any("reading snapshot" in e for e in bad["errors"])
+
+
+
+def test_named_cycle_has_no_implicit_fallback(tmp_path):
+    skills = module("research_skills")
+    study = tmp_path / "studies/example"
+    cycle = study / "protocol/idea_cycles/fixed"
+    cycle.mkdir(parents=True)
+    stage = dict(title="Idea", goal="Synthetic only", sources=[], deliverables=[], checks=[])
+    manifest = dict(sources=[], stages={"idea": stage}, project_policy=[])
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config/research_skills.json").write_text(json.dumps(manifest))
+    (cycle / "initial_pool.json").write_text("{}")
+    path = skills.route(tmp_path, manifest, "idea", "example", cycle="fixed")
+    packet = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    assert packet["idea_cycle"] == "fixed" and packet["inputs"][0]["sha256"] == skills.sha256(cycle / "initial_pool.json")
+    assert packet["execution_status"] == "planned"
+    (study / "protocol/initial_pool.json").write_text('{"older":true}')
+    for tag in ("fixed", "missing", "../other"):
+        with pytest.raises(ValueError):
+            skills.route(tmp_path, manifest, "idea", "example", cycle=tag)
+
+
+def test_selection_and_cycle_validation_together(api, bundle_v2, monkeypatch):
+    import shutil
+    from epistat import selection, core
+    project, cycle = bundle_v2
+    study = project / "studies/example"
+    folder = study / "protocol/idea_cycles/one"
+    folder.mkdir(parents=True)
+    (project / "scripts").mkdir()
+    shutil.copy2(api.__file__, project / "scripts/research_ideas.py")
+    monkeypatch.setattr(core, "ROOT", project)
+    shutil.copy2(study / "initial_pool_v2.json", folder / "initial_pool.json")
+    cycle["baseline_binding"]["path"] = "protocol/idea_cycles/one/initial_pool.json"
+    c = cycle["candidates"][0]
+    c["contribution"] = {k: "synthetic option " + k for k in (
+        "decision", "alternative", "prediction", "counterprediction", "derivation",
+        "if_supported", "if_opposite", "if_near_zero", "if_uncertain", "precision_basis")}
+    c["contribution"].update(kind="extension", already_answered=False, all_results_equivalent=False)
+    cycle["candidates"][1]["decision"] = "hold"
+    cycle["exploration"] = dict(can_change_choice=False, basis="synthetic boundary reached")
+    cycle["evidence"][0]["reading_scope"] = "fulltext"
+    ref = dict(decision="accept", unresolved=[], strongest_objection="measurement",
+               value_basis="relevant limitation", source_location="test location", design_limits="selection")
+    review = dict(context="independent", reviewer="fixture", snapshot=selection.snapshot(cycle),
+                  judgments={"C1": ref})
+    core.json_write(study / "synthetic.json", review)
+    cycle["independent_review"] = dict(status="completed", reviewer="fixture", artifact_path="synthetic.json",
+                                       sha256=core.digest(study / "synthetic.json"))
+    core.json_write(folder / "cycle_final.json", cycle)
+    result = api.validate_cycle(project, "example", cycle)
+    assert result["ok"], result["errors"]
+    assert selection.assess(study, "one")["eligible"] == ["C1"]
+    cycle["exploration"]["basis"] = "changed"
+    core.json_write(folder / "cycle_final.json", cycle)
+    assert selection.assess(study, "one")["eligible"] == []

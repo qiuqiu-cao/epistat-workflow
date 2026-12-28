@@ -1,6 +1,6 @@
 # 按任务事实选择补充技能
 
-项目仍按阶段选择一个主方法；辅助技能只针对独立缺口。顾问读取 `config/research_skill_advisor.json`，依据**当前 Codex 从实际任务判断并显式给出的事实**，建议适用于该阶段的本机技能。用户无需知道事实标签。没有相应事实就不推荐；没有推荐并不表示已经穷举全部技能或任务需求。
+每阶段选一个主方法，按独立缺口补充。选题和文献工作包默认提示知网检索，已限定外文范围时用 `--international-only`。文献引文审计、实验设计和稿件完整性检查分别联动引文核验、统计复核和论断核对。相同事实只推荐一次。顾问单独执行并带 `--fact` 时只查指定事实。
 
 顾问仅检查所选技能 `SKILL.md` 的本地字节和登记 SHA-256，不执行技能、不联网、不读取研究数据、不上传文稿，不修改系统或全局技能。`available` 只代表文件与登记指纹一致；它不是已读、已用或质量验收。`missing`、`changed`、`unsafe_path` 明确显示不可用；当前 Codex 应报告缺口或记录适当的原生替代，不能悄悄当作已核实。登记文件后续发生变化时，应先检查新旧内容及相关项目规则，再审查更新登记指纹。
 
@@ -14,7 +14,7 @@
 .\.venv\Scripts\python.exe scripts\research_skills.py route --stage review --study epistat_ideas_20261107 --fact statistics_review --fact reporting_guidelines
 ```
 
-第一条显示已登记的事实、适用阶段与用途；第二条只向终端输出计划；第三条把建议、原因、文件状态、登记和实际哈希、范围与拟产物加入现有阶段工作包。`--fact` 可重复；未知事实报错、在创建工作包前停止。事实正确但阶段不适用时明确给出零建议，不自动扩大范围。原来的不带 `--fact` 入口仍可用。
+第一条显示已登记的事实、适用阶段与用途；第二条只向终端输出计划；第三条把建议、原因、文件状态、登记和实际哈希、范围与拟产物加入现有阶段工作包。`--fact` 可重复；未知事实报错、在创建工作包前停止。不适用的事实不生成额外建议。原来的不带 `--fact` 入口仍可用。
 
 本机全局技能（默认 `skill_scope: "codex"`）从 `CODEX_HOME/skills` 读取（未设置时使用用户 `.codex/skills`）；项目内技能（显式标 `skill_scope: "project"`，如 `ppt-effects` 与 `academic-paper-craft`）直接从本仓库 `.agents/skills` 读取。所有注册项只允许 `<skill-id>/SKILL.md` 且解析后必须留在对应技能目录内。参考路径和哈希是固定文件身份，不会把用户给出的任意路径或文本当执行命令。
 
@@ -25,7 +25,7 @@
 | `citation_verification` | 核对文献身份和支持范围 | DOI/PMID、原文位置、论断支持与未知表 |
 | `reporting_guidelines` | 检查适用报告规范 | 条目完成、部分完成和缺口表 |
 | `statistics_review` | 核对医学统计数字 | 结果文件、分母、复算及差异记录 |
-| `chinese_literature` | 需要中文文献 | 中文检索式、实际获取状态和可核查来源 |
+| `chinese_literature` | 选题与文献默认 | 中文检索式、实际获取状态和可核查来源 |
 | `journal_targeting` | 比较中文目标期刊 | 期刊范围、研究类型、核验日期与未知项 |
 | `academic_polishing` | 需润色论文 | 不改变科学含义的修订稿及修改记录 |
 | `table_formatting` | 检查或规范论文表格 | 表格源值、表注、分母和格式核对 |

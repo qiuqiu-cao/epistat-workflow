@@ -683,6 +683,33 @@ def check_raw001(root: Path) -> list[Violation]:
     return violations
 
 
+def _canonical_idea_cycle(root: Path, path: Path, rel: str) -> bool:
+    """Only the workflow's exact completed-cycle location, bound to its own pool."""
+    match = re.fullmatch(
+        r"studies/([A-Za-z0-9][A-Za-z0-9_-]{0,79})/protocol/idea_cycles/([A-Za-z0-9][A-Za-z0-9_-]{0,63})/cycle_final[.]json",
+        rel,
+    )
+    if not match:
+        return False
+    pool = path.with_name("initial_pool.json")
+    try:
+        for member in (path, pool):
+            if (member.resolve() != member.absolute() or member.stat().st_nlink != 1
+                    or not member.is_relative_to(root)):
+                return False
+        obj = json.loads(path.read_bytes())
+        raw = pool.read_bytes()
+        before = json.loads(raw)
+        link = obj.get("baseline_binding", {})
+        return bool(obj["study"] == before["study"] == match[1]
+                    and obj["schema_version"] == before["schema_version"] == 2
+                    and obj["execution_status"] == "completed" and before["execution_status"] == "planned"
+                    and link["path"] == f"protocol/idea_cycles/{match[2]}/initial_pool.json"
+                    and link["sha256"] == hashlib.sha256(raw).hexdigest())
+    except (AttributeError, KeyError, OSError, TypeError, ValueError, RecursionError):
+        return False
+
+
 def check_ver001(root: Path, baseline_paths: set[str]) -> list[Violation]:
     """VER001: Detect new version/timestamp-proliferation filenames in editable deliverable dirs."""
     violations: list[Violation] = []
@@ -700,7 +727,7 @@ def check_ver001(root: Path, baseline_paths: set[str]) -> list[Violation]:
         rel = _rel_posix(root, path)
         if rel in baseline_paths:
             continue
-        if VERSION_BLOAT_RE.search(path.stem):
+        if VERSION_BLOAT_RE.search(path.stem) and not _canonical_idea_cycle(root, path, rel):
             violations.append(
                 Violation(
                     "VER001",

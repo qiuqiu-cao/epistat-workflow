@@ -7,12 +7,13 @@
 | 目的 | 命令 | 影响 |
 | --- | --- | --- |
 | 定位干实验待办 | `./scripts/run.cmd status <study> --research` | 只读回查本地证据。省略研究名可看项目总览 |
+| 论文策划、审查及降低 AI 起草量 | `./scripts/run.cmd manuscript workshop <study> --design survey --draft manuscript/paper.md` | [作者主导的论文审阅](paper_workshop.md)。无稿可省略 `--draft`，按设计换用适合的参数。 |
 | 整理写作材料 | `./scripts/run.cmd manuscript evidence <study>` | 仅汇总已复核的干实验。正式材料与研究审批分开处理。正文由用户用 Gemini 撰写 |
 | 核查回稿 | `./scripts/run.cmd manuscript evidence <study> --draft 回稿.md --against 原稿.md --design survey` | 追溯数字与引用，检查人群、单位和结论变化。没有原稿就省略 `--against`，参见[论文指南](../.agents/skills/epistat-research/references/manuscript.md) |
 | 诊断现有中英文稿 | `./scripts/run.cmd manuscript diagnose 稿件.md --design observational` | 只读，给出按行定位的首句提纲和修订建议。有可比稿件时加 `--against 原稿.md` 比对数字和引文 |
 | 编排待审正文 | `./scripts/run.cmd manuscript prepare <study> --design survey --bindings manuscript/bindings.json --primary slope lower upper --write` | 以 manuscript/paper.md 为源，在研究的 workflow/manuscript/ 生成待审稿、证据索引、反读建议及未签名清单。不加 --write 只预览 |
-| 逐条核查论文论断 | `./scripts/run.cmd claim-check --source <来源.json> --claim "<原句>"`；完成独立审阅后用同一命令追加 `--review <意见.json>` | 记录可读范围，校验来源和引文，返回带定位的判定及改写。操作示例与盲审记录（仅原机历史记录） |
-| 复杂抽样亚总体估计 | `./scripts/run.cmd domain-estimate --data <全框.csv> --spec <规格.json>` | 给出加权均值或比例、设计标准误、自由度和区间。实跑示例与独立 R 复算（仅原机历史记录） |
+| 逐条核查论文论断 | `./scripts/run.cmd claim-check --source <来源.json> --claim "<原句>"`；完成独立审阅后用同一命令追加 `--review <意见.json>` | 记录可读范围，校验来源和引文，返回带定位的判定及改写。[操作示例与盲审记录](../workflow/tasks/claim-evidence-blind-lab/README.md) |
+| 复杂抽样亚总体估计 | `./scripts/run.cmd domain-estimate --data <全框.csv> --spec <规格.json>` | 给出加权均值或比例、设计标准误、自由度和区间。[实跑示例与独立 R 复算](../workflow/tasks/subpopulation-analysis-blind-lab/README.md) |
 | 项目和研究概览 | `./scripts/run.cmd`（或 `powershell -ExecutionPolicy Bypass -File scripts/run.ps1`） | 只读项目账本与 `studies/`；不生成快照 |
 | 一项研究的全部记录 | `./scripts/run.cmd status survey_missingness --json` | 只读；含全部未验收任务与已记录门槛 |
 | 思考期一键防撞车快查（Mode 1） | `./scripts/run.cmd radar quick --query "<3-6个去病种英文词>" --as-of YYYY-MM-DD` | 默认快查 7 个公开渠道（可加 `--doi` 滚雪球），直接输出精简 Markdown 撞车速报，默认不落盘留垃圾 |

@@ -25,6 +25,8 @@ def setup(tmp_path):
 
 def trial(tmp_path):
     inputs = dict(data="input.csv", code="trial.R", protocol="prep.py", result="result.json")
+    inputs["recalculation"] = "spec.json"
+    core.json_write(tmp_path / "spec.json", {"fixture": {"op": "count", "column": "value"}})
     state = convergence.advance(tmp_path, "trial", inputs)
     convergence.advance(tmp_path, "trial", review=dict(
         context="independent", reviewer="fixture", decision="accept", snapshot=state["snapshot"],

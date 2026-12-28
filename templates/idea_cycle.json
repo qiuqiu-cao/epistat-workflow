@@ -32,6 +32,31 @@
       "gap_reason": null
     }
   },
+  "competition": {
+    "version": 1,
+    "mode": "open",
+    "question": null,
+    "coordinator": null,
+    "origins": {}
+  },
+  "exploration": {
+    "unit": null,
+    "used": null,
+    "limit": null,
+    "budget_exhausted": false,
+    "can_change_choice": null,
+    "basis": null,
+    "leads": []
+  },
+  "choice": {
+    "selected": null,
+    "alternative": null,
+    "status_quo": null,
+    "if_removed": null,
+    "basis": null,
+    "outside": {},
+    "reconsider": {}
+  },
   "initial_candidate_ids": [],
   "searches": [],
   "evidence": [],
@@ -52,7 +77,7 @@
     "sha256": null
   },
   "notes": [
-    "Mode 2 formal archive template: bridge surviving + killed Mode 1 Thinking Studio seeds into an immutable initial_pool.json, then persist multi-lane scans (epistat radar scan) across peer-reviewed, preprint, registry, code, and local-study lanes.",
+    "Read docs/selection_competition.md. Freeze independent reports and investigate or documented hold before screening. Never preselect a winner.",
     "Fill actual searches, source support, 6-facet decomposition, prior-art collisions, scoop risk, and anti-triviality checks; empty lists are not completed research.",
     "Freeze the first candidate pool (initial_pool.json) and bind it via baseline_binding before final validation.",
     "All new scientific novelty remains PROVISIONAL or UNKNOWN; opaque LLM novelty scores or Elo ratings are prohibited.",

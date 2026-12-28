@@ -63,6 +63,53 @@ FORBIDDEN_R_SECURITY_RULES: tuple[tuple[str, str, re.Pattern[str]], ...] = (
     ),
 )
 
+# Skip only complete, read-only comparisons in stopifnot(all(...)).
+# Deliberately exclude assignments, nested calls, row filters and compound expressions.
+_FIELD = r"[A-Za-z][A-Za-z0-9_.]*(?:\$[A-Za-z][A-Za-z0-9_.]*)?"
+_NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?L?"
+_ASSERT_ONLY = re.compile(
+    rf"(?m)^[ \t]*stopifnot[ \t]*\([ \t]*all[ \t]*\([ \t]*{_FIELD}[ \t]*"
+    rf"\[[ \t]*{_FIELD}[ \t]*==[ \t]*{_NUMBER}[ \t]*\][ \t]*"
+    rf"(?:<=|>=|==|!=|>|<(?!-))[ \t]*{_NUMBER}[ \t]*\)[ \t]*\)[ \t]*(?:#[^\r\n]*)?\r?$"
+)
+
+
+# Supplement the legacy proximity check with filters on the frame actually
+# supplied to data=. Ignore comments and string contents in this extra scan.
+_R_TEXT = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[^\r\n]*''')
+_ROW_SOURCE = (
+    rf"(?:(?:(?:base|dplyr|stats)::)?(?:subset|filter|na\.omit)\s*\("
+    rf"|{_FIELD}\s*\[\s*(?![,\s\[]|(?:base::)?order\s*\()(?:[^\[\],]|\[\[[^\]]+\]\])+?,"
+    rf"|{_FIELD}\s*(?:\|>|%>%)\s*(?:(?:base|dplyr|stats)::)?(?:subset|filter|na\.omit)\s*\()"
+)
+_ROW_ASSIGNMENT = re.compile(rf"(?<![\w.$])(?P<target>{_FIELD})\s*(?:<<-|<-|=(?!=))\s*{_ROW_SOURCE}")
+_DATA_SOURCE = re.compile(rf"\bdata\s*=(?!=)\s*(?:(?P<inline>{_ROW_SOURCE})|(?P<frame>{_FIELD}))")
+_DESIGN_CALL = re.compile(r"\bsvydesign\s*\(", re.IGNORECASE)
+
+
+def _survey_prefilter(code, pattern):
+    source = _ASSERT_ONLY.sub("", code)
+    near = pattern.search(source)
+    if near:
+        return near
+    source = _R_TEXT.sub(" ", source)
+    for design in _DESIGN_CALL.finditer(source):
+        depth = 1
+        end = design.end()
+        while end < len(source) and depth:
+            depth += (source[end] == "(") - (source[end] == ")")
+            end += 1
+        data = _DATA_SOURCE.search(source, design.end(), end)
+        if not data:
+            continue
+        if data["inline"]:
+            return data
+        for selection in _ROW_ASSIGNMENT.finditer(source, 0, design.start()):
+            if selection["target"] == data["frame"]:
+                return selection
+    return None
+
+
 # --- Epidemiology statistical antipattern static warnings ---
 STATISTICAL_ANTIPATTERN_RULES: tuple[tuple[str, str, re.Pattern[str]], ...] = (
     (
@@ -162,7 +209,7 @@ def audit_r_code_static(
         for rule_id, msg, pat in STATISTICAL_ANTIPATTERN_RULES:
             if design_family and design_family != "survey_subpopulation" and rule_id.startswith("EPI_"):
                 continue
-            m = pat.search(r_code)
+            m = _survey_prefilter(r_code, pat) if rule_id == "EPI_PREFILTER_SURVEY" else pat.search(r_code)
             if m:
                 stat_warnings.append({
                     "rule_id": rule_id,

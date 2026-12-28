@@ -37,6 +37,7 @@ def scheduled(tmp_path, profile="demo"):
         core.json_write(run/f"checkpoints/MAR_30_r{i:04d}.json",
                         dict(truth=0., scenario="MAR_30", replicate=i, mechanism="MAR", rate=.3,
                              sample_n=20, population_n=500, sample_seed=config["seed"]+100*i,
+                             missing_seed=config["seed"]+100*i+1, mi_seed=config["seed"]+100*i+500001,
                              missing_fraction=.3, records=records))
     meta.update(schema_version=2, execution_files=core._execution_files(run, "simulate"))
     core.json_write(run/"manifest.json", meta)
@@ -374,18 +375,23 @@ def test_formal_render_rejects_unbound_numbers_and_signs():
         exports._derive("ratio", [1, 0])
 
 
-def test_raw_chain_and_processed_receipt(tmp_path):
+def test_raw_chain_and_processed_receipt(tmp_path, monkeypatch):
+    from epistat import data as adapter
     study = tmp_path.resolve()
     run = study / "runs/test"
     raw, table = study / "data/raw", study / "data/processed/nhanes_2015_2016.csv"
     raw.mkdir(parents=True)
     table.parent.mkdir()
     table.write_text("x\n1", encoding="utf-8")
-    data = raw / "x.xpt"
-    data.write_bytes(b"fixture")
     manifest = raw / "download_manifest.json"
-    info = dict(documentation="fixture", url="fixture", downloaded_at="fixture", format="xpt", sha256=core.digest(data))
-    core.json_write(manifest, {"files": {"x": info}})
+    files = {}
+    monkeypatch.setattr(adapter, "decode_xpt", lambda b: [b])
+    for name in adapter.TABLES:
+        data = raw / (name + ".xpt")
+        data.write_bytes(b"fixture")
+        files[name] = dict(url=adapter.NHANES_BASE+name+".xpt", documentation=adapter.NHANES_BASE+name+".htm",
+                           downloaded_at=core.now(), format="SAS XPORT", bytes=7, rows=1, sha256=core.digest(data))
+    core.json_write(manifest, {"files": files})
     core.json_write(run / "nhanes_audit.json", dict(processed_sha256=core.digest(table)))
     signature = dict(inputs=dict(data_sha256=core.digest(table), raw_manifest_sha256=core.digest(manifest)))
     args = dict(data_path=str(table), output_path=str(run / "analysis_results.json"))

@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from . import challenge, convergence, core, experiment_design, tasks, transfer_audit
+from . import challenge, convergence, core, experiment_design, scouting, tasks, transfer_audit
 from .experiment_design import rank
 
 
@@ -71,7 +71,7 @@ def design(study):
     p, digest = _read_plan(source)
     return dict(status="planning_only", plan_sha256=digest, question=p["question"], decision=p["decision"],
                 prior_limit=p["closest"], novelty="UNVERIFIED", formal_review_effect="none",
-                **experiment_design.preview(p))
+                scout=scouting.preview(p), **experiment_design.preview(p))
 
 
 def _inputs(study, p, blind):
@@ -449,6 +449,12 @@ def _follow_up(p, report):
         out["action"] = "assess_local_applicability"
     else:
         out["action"] = "limit_to_tested_cases"
+    if out["action"] in {"reconsider_explanations", "seek_new_discriminator", "narrow_claim",
+                         "retain_uncertainty", "budget_limit", "prerequisite_not_selectable"}:
+        if report.get("chronology", "recorded") != "recorded":
+            out["action"] = "audit_execution_order"
+        else:
+            out["reentry"] = scouting.reentry(p, report, single_conflicts)
     return out
 
 
@@ -505,8 +511,8 @@ def drive(study, *, prepare=False, blind=None, scripts=None, _revising=None):
                 raise ValueError("Frozen research inputs changed during execution")
             _check_members(study, frozen)
             report = _next(study, p, frozen, log, _revising)
-            report.update(plan_sha256=plan_hash, selection=p.get("selection", "greedy"),
-                          follow_up=_follow_up(p, report))
+            report.update(plan_sha256=plan_hash, selection=p.get("selection", "greedy"))
+            report["follow_up"] = _follow_up(p, report)
             # A current match can be a copied rerun. The two identities must be checked separately.
             report["original_order_intact"] = _original_sequence(study, p, frozen, log)
             if not report["original_order_intact"]:
@@ -514,6 +520,7 @@ def drive(study, *, prepare=False, blind=None, scripts=None, _revising=None):
                     report["chronology"] = "unrecorded"
                 report.pop("lesson", None)
                 report["lesson_status"] = "order_unverified"
+                report["follow_up"].pop("reentry", None)
                 report["follow_up"]["action"] = "audit_execution_order"
             name = report["next_case"]
             if not name or not scripts:

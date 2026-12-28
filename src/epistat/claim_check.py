@@ -7,10 +7,11 @@ including the population, time, setting, magnitude, and causal interpretation.
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from . import core, isolation
-from .contracts import bind_source, merge_source
+from .contracts import bind_source, location_key, merge_source
 from .workflow import source_registry
 
 
@@ -60,16 +61,35 @@ def _source(record):
         raise ValueError("passages must be an array with source text unless access is metadata")
 
     locations = {}
+    seen_locations = set()
     for index, passage in enumerate(passages):
         _object(passage, f"passages[{index}]")
         location = _string(passage.get("location"), "passage location")
-        if location in locations:
+        normalized = location_key(location)
+        if normalized in seen_locations:
             raise ValueError(f"Duplicate passage location: {location}")
+        seen_locations.add(normalized)
         locations[location] = _string(passage.get("text"), f"text at {location}")
     source["access"] = access
     source["publication_alerts"] = merge_source({}, record).get("publication_alerts", [])
     source["passages"] = [{"location": key, "text": value} for key, value in locations.items()]
     return source
+
+
+_NEGATION = re.compile(
+    r"\b(?:no|none|neither|nor|not|never|without|cannot|failed to|lack(?:s|ed)? of|non[- ]significant)\b"
+    r"|n['’]t\b|(?:没有|未|不(?!良|同)|无|并非|否定)", re.I)
+_SENTENCE = re.compile(r"[。！？!?；;]|\.(?=\s|$)")
+
+
+def _omitted_context(text, quote):
+    """Flag a truncated negative statement. This cannot establish entailment."""
+    for match in re.finditer(re.escape(quote), text):
+        left = _SENTENCE.split(text[:match.start()])[-1]
+        right = _SENTENCE.split(text[match.end():], maxsplit=1)[0]
+        if _NEGATION.search(left) or (not _SENTENCE.search(quote[-1:]) and _NEGATION.search(right)):
+            return True
+    return False
 
 
 def _review(record, packet):
@@ -100,6 +120,8 @@ def _review(record, packet):
             raise ValueError(f"Unknown citation location: {location}")
         if quote not in locations[location]:
             raise ValueError(f"Quote is not verbatim at {location}")
+        if verdict == "supported" and _omitted_context(locations[location], quote):
+            raise ValueError("Omitted negative context. Quote the full statement and review scope and polarity.")
         if (location, quote) in seen:
             raise ValueError(f"Duplicate citation at {location}")
         seen.add((location, quote))
@@ -107,7 +129,7 @@ def _review(record, packet):
     return {
         "status": "reviewed", "verdict": verdict, **fields, "citations": verified,
         "citation_status": "verbatim_verified" if verified else "no_quotation_supplied",
-        "decision_basis": "Independent reviewer judgment; the tool checks input hashes, review fields and verbatim citations.",
+        "decision_basis": "Independent reviewer judgment; literal and negative-context checks do not establish support.",
     }
 
 

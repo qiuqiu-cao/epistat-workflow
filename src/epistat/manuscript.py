@@ -226,12 +226,29 @@ def main(argv: list[str] | None = None) -> int:
     evidence.add_argument("--draft", type=Path, help="Returned UTF-8 Markdown or text")
     evidence.add_argument("--against", type=Path, help="Original local text to compare")
     evidence.add_argument("--json", action="store_true")
-    for cmd in (plan, diagnose, build, evidence):
+    workshop = actions.add_parser("workshop", help="Plan and review a local paper without writing or sending text")
+    workshop.add_argument("study")
+    workshop.add_argument("--draft", help="Study-relative manuscript/*.md or .txt")
+    workshop.add_argument("--against", help="Prior local draft in the same study")
+    workshop.add_argument("--notes", help="Current study-relative manuscript/*.json declarations")
+    workshop.add_argument("--prior-notes", help="Notes pinned to --against")
+    output = workshop.add_mutually_exclusive_group()
+    output.add_argument("--seed", action="store_true", help="Print an unfilled notes template for this exact draft")
+    output.add_argument("--json", action="store_true")
+    for cmd in (plan, diagnose, build, evidence, workshop):
         cmd.add_argument("--design", choices=list(audit.DESIGNS), required=cmd is build, default=audit.DEFAULT_DESIGN)
     args = cli.parse_args(argv)
     try:
         if args.action == "plan":
             print(audit.brief(args.design))
+        elif args.action == "workshop":
+            from . import paper_workshop
+            report = paper_workshop.workshop(args.study, design=args.design, draft=args.draft,
+                                             against=args.against, notes=args.notes,
+                                             prior_notes=args.prior_notes, seed=args.seed)
+            print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
+                  if args.json or args.seed else paper_workshop.render(report))
+            return int(not args.seed and report["revision_needed"])
         elif args.action == "evidence":
             from . import paper_evidence
             study = core.study_path(args.study)

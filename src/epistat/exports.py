@@ -469,6 +469,7 @@ def _resolve_content(study, manifest, output_format, *, ppt_template=None, ppt_p
             raise ValueError(f"ppt-effects template '{tpl_name}' requires between 1 and {max_slides} slides")
     elif output_format in {"pptx", "all"} and len(slides) != 8:
         raise ValueError("The research presentation requires exactly eight slides")
+    from .writing_render import numeric_modifier
     used_citations, used_numbers = [], set()
 
     def resolve(value):
@@ -478,6 +479,8 @@ def _resolve_content(study, manifest, output_format, *, ppt_template=None, ppt_p
                 if kind == "number":
                     if identifier not in numbers:
                         raise ValueError(f"Unbound numeric token: {identifier}")
+                    if numeric_modifier(value, match):
+                        raise ValueError("Modified or joined numeric binding")
                     used_numbers.add(identifier)
                     return numbers[identifier]["displayed"]
                 if identifier not in declared:

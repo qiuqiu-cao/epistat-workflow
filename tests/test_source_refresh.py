@@ -439,7 +439,7 @@ def test_later_identifier_cannot_lend_a_review_to_unmatched_source(tmp_path,supp
     assert not hit["fulltext_read"] and not hit["source_claim_supported"]
 
 
-@pytest.mark.parametrize("mode",["first","last","live","borrowed","unrelated","bad_xml","other_conflict","other_location","agree"])
+@pytest.mark.parametrize("mode",["first","last","live","borrowed","unrelated","bad_xml","other_conflict","other_location","agree","alias_location"])
 def test_support_needs_a_frozen_identity_and_no_disagreement_about_the_same_text(tmp_path,mode):
     text=tmp_path/"literature/fulltext/own.xml"
     text.parent.mkdir(parents=True)
@@ -447,11 +447,13 @@ def test_support_needs_a_frozen_identity_and_no_disagreement_about_the_same_text
     primary=dict(source_id="manual",title="Clock",pmid="44",fulltext_file="fulltext/own.xml",
                  fulltext_sha256=core.digest(text),fulltext_read=True,claim_supported=True,source_location="p1")
     secondary=dict(primary,source_id="alias",claim_supported=mode=="agree")
+    if mode=="alias_location":
+        secondary["source_location"]="Ｐ １"
     if mode=="other_location":
         secondary["source_location"]="p2"
     book=tmp_path/"literature/records.json"
     rows=[primary]
-    if mode in ("first","last","agree","other_location"):
+    if mode in ("first","last","agree","other_location","alias_location"):
         rows=[secondary,primary] if mode=="last" else [primary,secondary]
     if mode in ("live","borrowed"):
         book=tmp_path/"book.json"
@@ -479,7 +481,7 @@ def test_support_needs_a_frozen_identity_and_no_disagreement_about_the_same_text
     else:
         with pytest.raises(ValueError,match="citation support"):
             exports.validate_manifest(tmp_path,request,"docx")
-    if mode in ("first","last","other_location","agree"):
+    if mode in ("first","last","other_location","agree","alias_location"):
         assert workflow.literature_inventory(tmp_path)[0]["sources_with_reviewed_local_claim"]==int(good)
         assert evidence.build_index(tmp_path)["status"]=="ready"
         assert evidence.search_index(tmp_path,"Clock")["hits"][0]["source_claim_supported"] is good

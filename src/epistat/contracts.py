@@ -613,6 +613,12 @@ def _link_witnesses(index: dict[tuple[str, str], str], rows: list[dict[str, Any]
             expand([pair])
 
 
+def location_key(value: str) -> str:
+    """Conservative collision check only. Never transfer positive support between locations."""
+    label = " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    return re.sub(r" *([.:,]) *|(?<=[a-z]) +(?=[0-9])", r"\1", label)
+
+
 def across_reviews(records: dict[str, dict[str, Any]], index: dict[tuple[str, str], str],
                    rows: list[dict[str, Any]], notices: list[dict[str, Any]],
                    *, readings: list[dict[str, Any]], articles: list[dict[str, Any]],
@@ -673,7 +679,7 @@ def across_reviews(records: dict[str, dict[str, Any]], index: dict[tuple[str, st
         chosen = active.get("evidence_location") or active.get("source_location")
         if (item.get("fulltext_sha256") and item["fulltext_sha256"] == active.get("fulltext_sha256")
                 and isinstance(location, str) and location.strip() and isinstance(chosen, str)
-                and location.strip() == chosen.strip()):
+                and location_key(location) == location_key(chosen)):
             reviews.setdefault(canonical, {"source_id": canonical})["claim_supported"] = "False"
     for note in notices:
         if not isinstance(note, dict) or not note.get("publication_alerts"):

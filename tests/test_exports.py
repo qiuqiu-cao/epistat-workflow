@@ -297,3 +297,13 @@ def test_native_word_section_breaks_and_narrow_header_regression(tmp_path):
     assert widths[1] == 2520  # Preserve the already generous method column.
     assert sum(widths) <= 9360
     assert "Mechanism" in "".join(xml.itertext())
+
+
+@pytest.mark.parametrize("sep", ["", ".", "e", "\u200b"])
+def test_document_rejects_joined_bound_fields(exported_study, sep):
+    study, manifest = exported_study
+    section = manifest["document"]["sections"][0]
+    section["paragraphs"] = ["{{cite:one}} {{number:coverage}}" + sep + "{{number:coverage}}"]
+    seal(manifest)
+    with pytest.raises(ValueError, match="joined numeric"):
+        exports.validate_manifest(study, manifest)

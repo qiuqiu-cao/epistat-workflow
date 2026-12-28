@@ -504,3 +504,13 @@ def formal_review_status(study: Path, config: dict) -> dict:
     status = "approved" if approved else (reviews[-1]["status"] if reviews else "missing")
     return {"status": status, "approved_review_ids": approved, "review_count": len(reviews),
             "reviews": reviews, "diagnostics": diagnostics}
+
+
+def empirical_approval(study: Path, review_id: str) -> FormalApproval:
+    """Issue only after rebuilding the empirical binding. Never reuse a simulation record."""
+    from . import empirical
+    record = empirical.validate_record(study, review_id)
+    return FormalApproval._issue_from_review(
+        study_id=study.name, review_id=review_id, reviewer=record["reviewer"],
+        reviewed_at=record["reviewed_at"], binding_sha256=record["binding_sha256"],
+        scientific_gate_sha256=record["binding"]["selection"]["cycle_sha256"])

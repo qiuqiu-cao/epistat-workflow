@@ -596,13 +596,13 @@
       "goal": "明确可反驳的问题、最强竞争解释和最小验证。涉及原创性时核查接近工作，立项后完整归档。",
       "deliverables": [
         "模式 1 轻探索可直接评判单题或比较不同机制，按需选用 templates/idea_card.md。仅在关键决定缺少依据时追问。",
-        "模式 2（敲定立项后）：填写 templates/anchor_paper_matrix.csv，持久化 epistat radar scan/snowball/query-plan 与本地离线 check-overlap --semantic，并按 research_ideas.py v2 绑定初始池、5 通道覆盖、6 分面冲突、修订链与换序成对权衡。",
+        "模式 2 在推荐之前执行独立探索、全池初读、池外挑战与停止复核，填写 templates/anchor_paper_matrix.csv，持久化 epistat radar scan/snowball/query-plan 与本地离线 check-overlap --semantic，并按 research_ideas.py v2 绑定初始池、5 通道覆盖、6 分面冲突、修订链与换序成对权衡。",
         "全程禁用不透明新颖性分数与 Elo 分；保留被毙掉/撞车的候选及转向原因。"
       ],
       "checks": [
         "结构与方法可以借鉴，文字、结果和创新声明由自己的证据支持。",
         "更换数据、常规方法拼接或仅调参/放宽区间不能单独证明创新；区分外部验证、复现、有限延伸与新方法。",
-        "高撞车风险（scoop_risk=high）或直接冲突（direct_overlap）候选禁止进入 shortlist；多候选入围必须记录换序核验的成对权衡比较。"
+        "高撞车风险（scoop_risk=high）或直接冲突（direct_overlap）候选禁止进入 shortlist；唯一入围也要对照最强不同替代和维持现状，换序结果分开留存，贡献变化要重新比较。"
       ],
       "sources": [
         {
@@ -625,7 +625,7 @@
       "local_references": [
         {
           "path": ".agents/skills/epistat-research/references/idea_discovery.md",
-          "sha256": "0d156ec3393011afe0a4e3a0d1e206e836544032df58721e013283897a1ae451",
+          "sha256": "4c9c748dc6cdb43d70ad16dc4f4542232aeeacbaba5d4ea9e35d6312a367a5f8",
           "role": "native_step_reference"
         },
         {
@@ -635,22 +635,32 @@
         },
         {
           "path": "templates/idea_card.md",
-          "sha256": "b0131e7ed8610f6558e7a0a4b9c28ac433570963d8da54cf5c8fe720dee6f168",
+          "sha256": "58b65552cd581b194649065f5ce0e5966d0c052dc39ffd98bf2b464f86ad5fdc",
           "role": "native_step_reference"
         },
         {
           "path": "templates/idea_cycle.json",
-          "sha256": "42f6d48efdec836d099cd97fcf23e06098c11ff6f18e27f049070852865ee5e5",
+          "sha256": "292e3ea007e1548640309a3a2775ee86f67250b7501eda00c21133356f19fb28",
           "role": "native_step_reference"
         },
         {
           "path": "scripts/research_ideas.py",
-          "sha256": "53a36e551eb2968492b5faa31f603e67869d63d308ff24507bb358999be41375",
+          "sha256": "5fd1a70076341e2dd52ee68309cdf0fd7f5275f399c3bd1d9fb7ae11416808bf",
           "role": "native_step_reference"
         },
         {
           "path": "src/epistat/idea_radar.py",
-          "sha256": "8fc8bcc02289f9220294c6aa7e77f23582643a6f01bb3d1febc0e43b35c96e8c",
+          "sha256": "b619f2f76356c8fb9bd2871c1bcfb5171239a6300c4ff6d5a4384752c089eabe",
+          "role": "native_step_reference"
+        },
+        {
+          "path": "src/epistat/competition.py",
+          "sha256": "9d49624f879869f1608303430f57835fb2503177531f5ff54324d7a19071f857",
+          "role": "native_step_reference"
+        },
+        {
+          "path": "docs/selection_competition.md",
+          "sha256": "0ab76ed5c8b5c8d937c8e0d6409064c90dc4ce4fee60df9c61aeabe06b1f8e44",
           "role": "native_step_reference"
         }
       ],
@@ -918,13 +928,13 @@
       "local_references": [
         {
           "path": ".agents/skills/epistat-research/references/manuscript.md",
-          "sha256": "5f89d86e8a501516c21e022e37bc07dd7529e5e0507392ea563960e70294ca1c",
+          "sha256": "55d6b3a4a1b7ed1f03d63bfe0f4a974042279b4572c1f8ec21298e96f722836c",
           "role": "native_step_reference"
         }
       ],
       "deliverables": [
         "先核实实验与方法，提供主结果、反例、证据位置和限制。",
-        "干实验核对用 manuscript evidence，既有稿件用 manuscript diagnose。回稿输出问题与依据。按需用 manuscript prepare 编排用户提供的正文并保留逐段来源。不得自动外传。"
+        "用 manuscript workshop 逐项核实主张与图表、最近研究、机制预测和期刊要求。GPT 对完整稿主动整理 review，按原编号核对改动、反例和来源。保留作者原稿与已声明来源，默认给 Gemini 提问任务。干实验核对用 manuscript evidence，既有稿件用 manuscript diagnose。回稿输出问题与依据。按需用 manuscript prepare 编排用户提供的正文并保留逐段来源。不得自动外传。"
       ],
       "checks": [
         "主问题、目标量、比较方向和精度贯穿正文与摘要。讨论解释反例及外推限制。核对来源位置、运行字段和目标刊规范，demo 不升级为正式结论。",

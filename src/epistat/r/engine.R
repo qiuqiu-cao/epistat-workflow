@@ -237,32 +237,47 @@ fit_methods <- function(dat, truth = NULL, reference = TRUE, m = 10, maxit = 5, 
   records
 }
 
+# Pair samples across conditions. Separate missingness and MI streams even for large grids.
+simulation_seeds <- function(seed, repetitions, scenarios, rep, index) {
+  stride <- max(100, scenarios + 1)
+  sample <- seed + rep * stride
+  missing <- sample + index
+  mi <- missing + max(500000, (repetitions + 1) * stride)
+  if (mi > .Machine$integer.max) stop("Simulation exceeds the supported R seed range")
+  list(sample = sample, missing = missing, mi = mi)
+}
+
 main <- function(job) {
   cfg <- job$config
   if (job$operation == "simulate") {
     dir.create(job$checkpoint_dir, recursive = TRUE, showWarnings = FALSE)
     profile <- cfg$profiles[[job$profile]]
+    scenarios <- length(cfg$missingness$mechanisms) * length(cfg$missingness$rates)
     scenario_index <- 0
     for (mechanism in cfg$missingness$mechanisms) for(rate in cfg$missingness$rates) {
       scenario_index <- scenario_index+1
       scenario <- paste0(mechanism, "_", sprintf("%02d", round(rate*100)))
       for (rep in seq_len(profile$repetitions)) {
+        seeds <- simulation_seeds(cfg$seed, profile$repetitions, scenarios, rep, scenario_index)
         file <- file.path(job$checkpoint_dir, sprintf("%s_r%04d.json", scenario, rep))
         if (file.exists(file)) {
           check <- tryCatch(fromJSON(file, simplifyVector = FALSE), error = function(e) NULL)
-          if (!is.null(check) && length(check$records) == 5 && check$replicate == rep && check$scenario == scenario) {
+          if (!is.null(check) && length(check$records) == 5 && check$replicate == rep && check$scenario == scenario &&
+              isTRUE(check$sample_seed == seeds$sample) && isTRUE(check$missing_seed == seeds$missing) &&
+              isTRUE(check$mi_seed == seeds$mi)) {
             cat("RESUME", scenario, rep, "\n"); next
           }
           file.rename(file, paste0(file, ".corrupt_", format(Sys.time(), "%Y%m%d%H%M%S")))
         }
-        sample_seed <- cfg$seed + rep*100
+        sample_seed <- seeds$sample
         sample <- population_sample(cfg, sample_seed)
-        amputed <- amputate(sample$data, mechanism, rate, cfg$seed + rep*100 + scenario_index)
+        amputed <- amputate(sample$data, mechanism, rate, seeds$missing)
         amputed$data$x_original <- sample$data$x
         records <- fit_methods(amputed$data, sample$truth, TRUE, profile$imputations, profile$iterations,
-                               cfg$seed + rep*100 + scenario_index + 500000, cfg$confidence)
+                               seeds$mi, cfg$confidence)
         save_json(list(scenario = scenario, mechanism = mechanism, rate = rate, replicate = rep,
-                       sample_seed = sample_seed, population_n = sample$population_n, sample_n = nrow(sample$data),
+                       sample_seed = sample_seed, missing_seed = seeds$missing, mi_seed = seeds$mi,
+                       population_n = sample$population_n, sample_n = nrow(sample$data),
                        truth = sample$truth, missing_fraction = amputed$fraction, records = records), file)
         cat("DONE", scenario, rep, "/", profile$repetitions, "\n"); flush.console()
       }

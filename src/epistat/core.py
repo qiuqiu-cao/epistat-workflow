@@ -177,11 +177,20 @@ def validate_simulation_config(config, profile=None):
         raise ValueError("Malformed or incomplete simulation configuration") from exc
 
 
+def seed_layout(scenarios: int, repetitions: int) -> tuple[int, int]:
+    """Mirror simulation_seeds in engine.R for locked inputs and downstream validation."""
+    stride = max(100, scenarios + 1)
+    return stride, max(500000, (repetitions + 1) * stride)
+
+
 def _validate_simulation_fields(config, profile):
     def count(value, minimum):
         return type(value) is int and value >= minimum
 
     pop = config["population"]
+    sd = pop["cluster_sd"]
+    if type(sd) not in (float, int) or not math.isfinite(sd) or sd < 0:
+        raise ValueError("cluster_sd must be finite and nonnegative")
     if not count(config["schema_version"], 1) or config["schema_version"] != 1:
         raise ValueError("Invalid config schema or study ID")
     if config["analysis_formula"] != "y ~ x + z + sex" or config["estimand"] != "finite_population_linear_projection_coefficient_x":
@@ -208,7 +217,7 @@ def _validate_simulation_fields(config, profile):
     if "nhanes" in config:
         analysis = config["nhanes"]
         if (not count(analysis["imputations"], 2) or not count(analysis["iterations"], 1)
-                or not count(analysis["adult_min_age"], 0)):
+                or not count(analysis["adult_min_age"], 0) or analysis["adult_min_age"] > 80):
             raise ValueError("NHANES counts and minimum age must be integers in range")
     rates = config["missingness"]["rates"]
     mechanisms = config["missingness"]["mechanisms"]
@@ -222,6 +231,12 @@ def _validate_simulation_fields(config, profile):
         raise ValueError("Duplicate missingness mechanisms")
     if not set(mechanisms).issubset({"MCAR", "MAR", "MNAR"}):
         raise ValueError("Unknown missingness mechanism")
+    # Mirror simulation_seeds in engine.R. Deliberately share samples across scenarios.
+    scenarios = len(rates) * len(mechanisms)
+    repetitions = max(s["repetitions"] for s in profiles.values())
+    stride, offset = seed_layout(scenarios, repetitions)
+    if config["seed"] + stride * repetitions + scenarios + offset > 2147483647:
+        raise ValueError("Simulation exceeds the supported R seed range")
     timeout = config["runtime"]["timeout_seconds"]
     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("Runtime timeout must be positive and finite")

@@ -12,6 +12,9 @@ def seed(study, case="main", limit=8):
     paths = dict(protocol=case+".md", code=case+".R", data=case+".csv", result=case+".json", table=case+".txt")
     for key, name in paths.items():
         (study / name).write_text('{"private_number": 313}' if key == "result" else "private contents")
+    (study / paths["data"]).write_text("x\n310\n3\n")
+    paths["recalculation"] = case + "_replay.json"
+    core.json_write(study / paths["recalculation"], {"private_number": {"op": "sum", "column": "x"}})
     return convergence.advance(study, case, paths, limit=limit)
 
 

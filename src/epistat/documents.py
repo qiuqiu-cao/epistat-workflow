@@ -52,13 +52,19 @@ def _write(path, value):
 def _immutable(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.parent / (".tmp-" + uuid.uuid4().hex[:12])
-    temp.write_bytes(data)
+    stream = temp.open("xb")
     try:
+        with stream:
+            stream.write(data)
         try:
-            # Publish the completely written inode atomically and exclusively.
-            os.link(temp, path)
+            # Windows rename is exclusive. Linking first leaves two names that
+            # the research-command ownership guard correctly refuses to mutate.
+            if os.name == "nt":
+                os.rename(temp, path)
+            else:
+                os.link(temp, path)
         except FileExistsError:
-            if path.read_bytes() != data:
+            if _bounded(path.parent, path).read_bytes() != data:
                 raise ValueError("Immutable original or parse record has changed: " + str(path))
     finally:
         temp.unlink(missing_ok=True)

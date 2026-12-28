@@ -24,6 +24,7 @@ _PROJECT_FILES = frozenset({"readme.md", "pyproject.toml", "setup.cfg", "setup.p
 # Study-managed paths are writable by their own dedicated commands only.
 # A generic export, task promotion or analysis must never act as one of those commands.
 _RECORD_DIRS = frozenset({"data/raw", "data/receipts", "runs", "protocol/provenance", "protocol/reviews",
+                          "protocol/empirical_reviews", "workflow/empirical", "exports/empirical",
                           "workflow/tasks", "workflow/dry", "workflow/dry_runs", "workflow/finish",
                           "workflow/challenges", "workflow/discovery", "workflow/memory",
                           "workflow/skills", "workflow/verification", "workflow/snapshots",

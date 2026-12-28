@@ -10,8 +10,10 @@ def make(tmp_path, name="demo", *, accept=True):
     study = tmp_path / "studies" / name
     study.mkdir(parents=True)
     inputs = dict(protocol="plan.md", code="a.R", data="data.csv", result="run.json")
-    for text, path in zip(("plan", "sample", "x\n1", '{"private_number":313}'), inputs.values(), strict=True):
+    for text, path in zip(("plan", "sample", "x\n313", '{"private_number":313}'), inputs.values(), strict=True):
         (study / path).write_text(text)
+    inputs["recalculation"] = "spec.json"
+    core.json_write(study / "spec.json", {"private_number": {"op": "sum", "column": "x"}})
     state = loop.advance(study, "trial", inputs)
     if accept:
         loop.advance(study, "trial", review=verdict(state["snapshot"]))

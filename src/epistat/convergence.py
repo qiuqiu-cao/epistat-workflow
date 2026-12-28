@@ -153,6 +153,15 @@ def _inspect(study, bindings):
     return files, defects, disclose
 
 
+def _has_evidence(text):
+    """Reject bare verdicts and placeholders. Only a reviewer can validate the substance."""
+    if not isinstance(text, str):
+        return False
+    token = re.sub(r"[\W_]+", "", text.casefold())
+    return len(token) > 1 and token not in {"ok", "yes", "na", "none", "tbd", "pass", "passed",
+                                          "approved", "done", "通过", "已核实", "无问题", "待补", "待核"}
+
+
 def _review(record, digest, author, prior, disclose):
     reviewer = record.get("reviewer")
     if (record.get("snapshot") != digest or record.get("context") != "independent"
@@ -165,7 +174,7 @@ def _review(record, digest, author, prior, disclose):
     issues = {}
     for key, row in checks.items():
         if (not isinstance(row, dict) or type(row.get("passed")) is not bool
-                or not isinstance(row.get("evidence"), str) or not row["evidence"].strip()):
+                or not _has_evidence(row.get("evidence"))):
             raise ValueError("Each check needs a verdict and evidence location")
         if not row["passed"]:
             issues[key] = row["evidence"]
@@ -175,7 +184,7 @@ def _review(record, digest, author, prior, disclose):
         issues["review." + key] = text
     for key in (set(prior) - issues.keys()) | {"limit." + k for k in disclose}:
         reason = record.get("verified", {}).get(key)
-        if not isinstance(reason, str) or not reason.strip():
+        if not _has_evidence(reason):
             issues[key] = prior.get(key, "Document this limitation and its effect on the conclusion")
     if record.get("decision") not in ("accept", "revise", "reject"):
         raise ValueError("Unknown review decision")
@@ -617,6 +626,10 @@ def advance(study, case, bindings=None, review=None, *, author="current_codex", 
                 raise ValueError("Bind reviewed .R scripts before starting a challenge")
         if state.get("execution") and "result" in (bindings or {}):
             raise ValueError("Cannot substitute a manually supplied sandbox result")
+        if "recalculation" in state.get("files", {}):
+            rule = _inventory(study, {"recalculation": inputs["recalculation"]})
+            if rule["recalculation"] != state["files"]["recalculation"]:
+                raise ValueError("Locked recalculation changed. Review the study design.")
         for key in ("data", "protocol"):
             if "files" in state and core.digest(_file(study, inputs[key])) != state["files"][key]["sha256"]:
                 raise ValueError("Locked data or protocol changed. Assess a new design.")

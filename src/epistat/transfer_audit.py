@@ -6,12 +6,13 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import re
+import unicodedata
 
 from . import challenge, core
 
 
 def _value(text):
-    value = text.strip()
+    value = unicodedata.normalize("NFKC", text).strip()
     if re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", value):
         try:
             n = Decimal(value)
@@ -48,7 +49,7 @@ def table(path, key=None):
                 values = [_value(x) for x in row]
                 records.append(_digest([values[i] for i in order]))
                 if index is not None:
-                    if row[index].strip().casefold() in {"", "na", "nan", "null", "n/a", "."}:
+                    if unicodedata.normalize("NFKC", row[index]).strip().casefold() in {"", "na", "nan", "null", "n/a", "."}:
                         raise ValueError("Missing validation key")
                     keys.add(_digest(values[index]))
         except csv.Error as exc:
@@ -62,7 +63,7 @@ def table(path, key=None):
 
 
 def _label(row, field):
-    return row[field].strip().casefold()
+    return unicodedata.normalize("NFKC", row[field]).strip().casefold()
 
 
 def audit(study, p, frozen):

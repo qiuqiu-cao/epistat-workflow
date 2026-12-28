@@ -81,6 +81,7 @@
       "templates": ["templates/manuscript_example.md"],
       "commands": [
         ".venv/Scripts/python.exe -m epistat manuscript plan --design {design}",
+        ".venv/Scripts/python.exe -m epistat manuscript workshop {study} --design {design}",
         ".venv/Scripts/python.exe -m epistat manuscript evidence {study}",
         ".venv/Scripts/python.exe -m epistat manuscript diagnose studies/{study}/manuscript/paper.md --design {design}",
         ".venv/Scripts/python.exe -m epistat manuscript prepare {study} --design {design} --bindings manuscript/bindings.json --primary {primary_ids} --write"

@@ -2,6 +2,19 @@
 
 当前 Agent 负责查来源、提出问题、写审过的 R 脚本、执行和解释，使用者给出研究目标即可。此流程用于有公开或合成数据、可事先规定比较和验证任务的探索性干实验。没有可核实材料时，保留查证缺口。简单问题沿用轻量流程。
 
+## 选题前核对
+
+- 先提出会改变决策的相反预测。比较同一问题的不同机制，也主动寻找另一个决策问题。若只是换地区或名称，合并候选。优先查能否用定义推出答案，以及最接近的原件是否已回答。独立验证须说明仍存争议及何种结果会改变做法。
+- 运行 `epistat radar query-plan --query "<外文概念>" --zh-query "<中文主题>" --zh-method "<去除数据集名称的机制>" --output <新目录>`。Codex 结合选题包实际调用知网技能，查中英文异名、反例、学位论文和正在进行的工作。`radar scan` 保留原有来源范围。用 `epistat radar check-overlap --candidates <候选JSON> --scan <外文扫描目录> --cnki <中文回执JSON> --output <新目录>` 汇合。报告按候选另列中文命中，检查同 DOI 的各来源题名及原件，确认人群、时间、目标量、相反结果和未解决部分。空检索、相似度和题录均不能直接确认或否定创新。
+- 中文回执保存 `channel`（kns 或 journal_portal）、实际 `query`、`date`（年-月-日）、`status`（retrieved、partial、blocked、no_hits）、`gap` 和 `records`。每条含 `title`、知网公开 HTTPS `url`、整数 `year`、`kind`（journal 或 thesis），可附 `doi`。只收录稳定的公开定位链接，去掉会话参数。不放全文。受阻、部分覆盖须写明缺口。期刊门户只能记录该渠道。题录、全文和实际论断支持继续分开登记。
+
+### 让测量条件决定能做什么
+
+1. `epistat selection <研究> --scout protocol/<提案>.json` 可用于尚无数据的选题。复用下文 discovery 的 `question`、`decision`、`anchors`、`candidates` 和 `predictions`，可免填复算、预算、经验和信号索引。锚点可加 `estimand/population/window/unit`。先单列目标估计量所需的共同字段 `estimand_needs`，如干预分配、暴露和结局。每个实验用 `needs` 补充自身的必要字段。只能做描述性核查的来源标为 `descriptive_only`。未声明共同字段时仅按各实验要求核查，不能推断可识别性。实验可加 `cost` 和 `decision_if` 下两种预测对应的决策 `consistent/inconsistent`。若两种决策相同，先查该实验还有什么信息价值。每个模型对每个实验都给出布尔预测。相同预测、缺测和口径不同分别处理。
+2. `epistat radar datasets --query "<公开概念>" --limit 10 --output <新目录>` 取两个目录的首屏元数据与原始响应。不能把跨库条数相加当成独立资源数。继续查数据提供方、登记平台及其他地区的开放目录，核查真实版本、字典、许可、样本框和共同测量。`resources` 每项记录 `name/source/version/license/coverage/fields/permitted`，来源写字典定位，允许使用填布尔真。`scout.next_test` 仅供设计核查，按同一来源声明的字段重新比较可区分的预测。`remaining_pairs` 至多显示前 100 对，`unresolved_pair_count` 保留所有未证伪解释对的总数，`structurally_indistinguishable_count` 只计声明的现有测试无法区分的对数。正式步骤不按此改动封存顺序。取数后用 `selection --sources` 核实实际样本与精度。
+3. 将 `--scout` 换成 `--blind-request` 只输出问题、决策、来源定位、任务和输入指纹。协调者先检查措辞是否泄露偏好，为独立上下文提供中性定位。先收取反方判断，再给入选方案做设计复核。与现有同快照复核合并，保留分歧，不能凭生成请求登记复核通过。
+4. 失败时查 `follow_up.reentry` 的冲突、未试测量及剩余预算。对照失败、执行顺序异常先修证据。只有值得改变决策才重查文献、另写事后提案。用 `follow_up_of` 指向本题已封存方案的 SHA-256，并提供 `prior_samples`，资源另填 `sample_id/outcomes_seen/overlap_excluded/independence_basis`。只读取既有记录，禁止覆盖旧假说或把同样本复算称为验证。样本标识和字典声明仍需回查个体重叠、原始来源与独立性。不得自动运行正式分析。
+
 ## 一次安排四项工作
 
 1. **选题**。先用项目选题方法找最近的已有解释，再从两份独立定位的材料提取同一概念下的不同声明。工具列出字面差异供判断。协调者核对是否只是单位、版本或人群不同，写出能改变决策的具体问题、最近工作、反方解释与可推翻预测。需要扩大查重时用 `epistat radar` 与实际阅读全文。结果无论是否吻合，创新性均保持未核实。

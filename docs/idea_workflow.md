@@ -2,6 +2,8 @@
 
 新题的 `radar quick`、`scan` 和 `check-overlap` 默认不读取其他课题。`--sources all` 指全部公开渠道。需要核对某项旧研究的重合时，加 `--compare-study <研究名>`，可重复点名。内部材料留在本地，只供查重。检查重合时会忽略历史扫描中的内部条目，重新核对指定课题的当前方案。导出元数据时默认只列外部来源。若再次点名，只有本轮指定且仍与原件一致的内部记录可单列，不自动获得论断支持。未查内部记录时保留该项覆盖缺口。
 
+需要对多个真实数据源做同题比较、导出已核实证数值或检查重启条件时，按[真实数据研究的选题与审批](empirical.md)操作。新入口 `selection` 只生成下一步建议，不改变历史选题、审核或实验状态。
+
 ## 模式 1 · 轻探索
 
 有明确选题就直接判断，开放选题再比较不同机制。优先说明谁需要做什么决定、最有力的反例，以及哪个最小验证能改变判断。证据不足时说清缺口。能从已有材料解决的分歧直接处理。候选数量、讨论轮数和追问均随需要调整，可选用[思考卡](../templates/idea_card.md)。无需建研究目录。
@@ -14,11 +16,18 @@
 scripts\run.cmd radar quick --query "complex survey nonresponse calibration finite degrees of freedom" --as-of YYYY-MM-DD
 ```
 
-## 模式 2：正式立项封板（Commit Gate — 敲定后再归档）
+## 模式 2 · 正式选题与证据归档
 
-当你确定某个 idea 值得正式立项进入 `studies/<study>/` 后，再按需执行完整可审计归档：
+在确认主课题以前，先按[独立探索、比较与停止](selection_competition.md)准备研究内轮次，合并独立原答，冻结初池并取得独立初读。后续原件、检索与比较都属于本轮记录。
 
 ```cmd
+:: 先建立独立轮次。已准备的同一轮次不重复创建。填入实际候选并冻结为同目录的 initial_pool.json。
+.\.venv\Scripts\python.exe scripts/research_ideas.py prepare --study <study> --name first-pass --as-of 2026-11-22
+
+scripts\run.cmd selection <study> --explore first-pass
+:: 收齐独立探索原答并保存初池后，生成全部候选的中性请求。
+scripts\run.cmd selection <study> --blind-pool first-pass
+
 :: 1. 持久化 8 个公开渠道的全景扫描（--sources all 可加 Europe PMC）与锚点引文滚雪球
 scripts\run.cmd radar scan --query "<method query>" --as-of 2026-11-22 --output studies/<study>/literature/radar_landscape
 scripts\run.cmd radar snowball --doi "<anchor_doi>" --as-of 2026-11-22 --output studies/<study>/literature/radar_snowball
@@ -28,10 +37,9 @@ scripts\run.cmd radar query-plan --facets studies/<study>/protocol/facets.json -
 scripts\run.cmd radar export-evidence --scan studies/<study>/literature/radar_landscape --study-dir studies/<study> --output studies/<study>/literature/evidence_draft
 
 :: 3. 本地离线 6 分面 + 校准后 E5 跨中英语义冲突与候选池近邻去重（私密草稿不入共享向量缓存）
-scripts\run.cmd radar check-overlap --candidates studies/<study>/protocol/initial_pool.json --scan studies/<study>/literature/radar_landscape --semantic --output studies/<study>/reports/overlap_audit
+scripts\run.cmd radar check-overlap --candidates studies/<study>/protocol/idea_cycles/first-pass/initial_pool.json --scan studies/<study>/literature/radar_landscape --semantic --output studies/<study>/reports/overlap_audit
 
-:: 4. 初始化并校验 v2 选题轮次（完全兼容历史 schema_version=1 轮次）
-.\.venv\Scripts\python.exe scripts/research_ideas.py prepare --study <study> --name first-pass --as-of 2026-11-22
+:: 4. 独立复核后校验 v2 选题轮次（完全兼容历史 schema_version=1 轮次）
 .\.venv\Scripts\python.exe scripts/research_ideas.py validate --study <study> --input studies/<study>/protocol/idea_cycles/first-pass/cycle_final.json --output studies/<study>/protocol/idea_cycles/first-pass/validation.json
 ```
 

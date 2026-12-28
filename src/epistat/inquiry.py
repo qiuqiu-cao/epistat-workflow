@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from . import challenge, core, discovery, experiment_design, finish, transfer_audit
+from . import challenge, core, discovery, experiment_design, finish, scouting, transfer_audit
 
 
 def _plan(study):
@@ -83,7 +83,7 @@ def design(study, learn_from=None):
     preflight = experiment_design.preview(plan)
     groups, weak = _weak_pairs(plan)
     out = dict(status="planning_only", question=plan["question"], decision=plan["decision"],
-                prior_limit=plan["closest"], plan_sha256=sha, design=preflight,
+                prior_limit=plan["closest"], plan_sha256=sha, design=preflight, scout=scouting.preview(plan),
                 single_point_dependencies=weak, independence="UNVERIFIED",
                 prediction_stress=experiment_design.stress_design(plan),
                 next_step="propose_opposite_predictions" if groups else
@@ -101,9 +101,11 @@ def _gap(row):
     # Use decimal strings exactly as in challenge._stable. No difference of rounded display values.
     with localcontext() as ctx:
         ctx.prec = 700
-        x, y, t = (Decimal(str(row[key])) for key in ("observed_left", "observed_right", "tolerance"))
+        a, b = challenge.observed_pair(row)
+        x, y = (Decimal(v.numerator) / Decimal(v.denominator) for v in (a, b))
+        t = Decimal(str(row["tolerance"]))
         expect = row["expect"]
-        point = challenge.meets(row["observed_left"], row["observed_right"], row["tolerance"], expect)
+        point = challenge._compare_exact(a, b, t, expect)
         if point is not row.get("point_consistent", row["consistent"]):
             raise ValueError("Direction does not match the measured values")
         delta = x-y if expect == "greater" else y-x if expect == "less" else abs(x-y)
@@ -121,6 +123,33 @@ def _gap(row):
                     at_boundary=delta == t, consistency_requires=challenge.EXPECTATIONS[expect], **interval)
 
 
+def _refutation(conflicts, observed):
+    """Find one inclusion-minimal set contradicting every registered account. Never drop evidence."""
+    unresolved = [name for name, value in observed.items() if value is None]
+    if not conflicts or not all(conflicts.values()):
+        return dict(status="open", unresolved=unresolved, check=[], missing_explanation=False)
+    # Delete redundant checks in reverse input order. Each retained check is the sole
+    # contradiction for at least one hypothesis within this subset, not necessarily globally.
+    cover = {case: [] for case in observed}
+    sizes = {h: len(rows) for h, rows in conflicts.items()}
+    for h, rows in conflicts.items():
+        for case in rows:
+            cover[case].append(h)
+    retained = []
+    for case, rules in reversed(list(cover.items())):
+        if any(sizes[h] == 1 for h in rules):
+            retained.append(case)
+        else:
+            for h in rules:
+                sizes[h] -= 1
+    return dict(status="all_registered_predictions_conflict", unresolved=unresolved,
+                check=[dict(case=c, essential_for=[h for h in cover[c] if sizes[h] == 1])
+                       for c in reversed(retained)], missing_explanation=True,
+                interpretation="inclusion_minimal_not_minimum", changes_evidence=False,
+                next_check="Re-extract these outcomes, check shared error and measurement units, "
+                           "then propose a distinct explanation with a new falsifiable prediction.")
+
+
 def pressure_test(plan, observations):
     """Condition on the other recorded signals, without calling this a fresh rerun or causal effect."""
     observed = {case: r["signal"]["consistent"] for case, r in observations.items() if "signal" in r}
@@ -136,6 +165,7 @@ def pressure_test(plan, observations):
                            compatible_without_this_check=survivors+reversals,
                            compatible_if_reversed=None if observed[case] is None else reversals))
     return dict(observations=checks, conflicts=disagreement, remaining=survivors,
+                refutation=_refutation(disagreement, observed),
                 revisit_first=[c["case"] for c in checks if c["compatible_if_reversed"]])
 
 
@@ -236,7 +266,8 @@ def _read(study):
                    consistent=measured[c]) for c in cases if c in measured]
     split = {x["consistent"] for x in linked} == {True, False}
     untested = [c for c in cases if c not in measured]
-    action = ("retain_uncertainty" if report.get("inconclusive") else
+    action = ("review_conflicting_evidence" if test["refutation"]["missing_explanation"] else
+              "retain_uncertainty" if report.get("inconclusive") else
               "design_fresh_challenge" if untested else
               "isolate_assumptions" if split and report["separation"]["scripts_locked"] else
               "check_comparability" if split else

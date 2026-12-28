@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-from .core import METHODS, ROOT, digest, json_read, validate_simulation_config
+from .core import METHODS, ROOT, digest, json_read, seed_layout, validate_simulation_config
 
 
 CONFIG_FIELDS = ("seed", "confidence", "estimand", "analysis_formula", "population", "missingness")
@@ -35,8 +35,16 @@ def check_result_grid(frame, config: dict, profile: str = "formal") -> dict:
     if not frame.status.isin(["ok", "failed"]).all():
         raise ValueError("Result grid status must be ok or documented failed")
     seeds = pd.to_numeric(frame.sample_seed, errors="raise")
-    if not (seeds == config["seed"] + values * 100).all():
+    stride, offset = seed_layout(len(scenarios), repetitions)
+    if not (seeds == config["seed"] + values * stride).all():
         raise ValueError("Result grid seed mapping differs from the locked serial engine")
+    if {"missing_seed", "mi_seed"} & set(frame.columns):
+        missing = seeds + frame.scenario.map({s: i for i, s in enumerate(scenarios, 1)})
+        for name, scheduled in (("missing_seed", missing), ("mi_seed", missing + offset)):
+            if (name not in frame or frame[name].isna().any()
+                    or frame[name].map(lambda x: isinstance(x, (bool, np.bool_))).any()
+                    or not (pd.to_numeric(frame[name], errors="raise") == scheduled).all()):
+                raise ValueError("Result grid missingness or imputation seed mapping differs")
     truth = pd.to_numeric(frame.truth, errors="raise")
     if truth.isna().any() or not truth.map(math.isfinite).all():
         raise ValueError("Result grid lacks finite population truths")
@@ -120,6 +128,13 @@ def checkpoints(run, config, profile, *, partial=False):
     rates = config["missingness"]["rates"]
     scenarios = {f"{m}_{round(r*100):02d}": (m, r) for m in config["missingness"]["mechanisms"] for r in rates}
     repetitions = config["profiles"][profile]["repetitions"]
+    stride, offset = seed_layout(len(scenarios), repetitions)
+    indices = {s: i for i, s in enumerate(scenarios, 1)}
+    engine = run / "engine_snapshot.R"
+    # Historical default runs did not record the two derived seeds. Do not silently
+    # bless an old, overlapping layout as current or edit a historic receipt.
+    streams = ((stride, offset) != (100, 500000)
+               or (engine.is_file() and b"simulation_seeds <-" in engine.read_bytes()))
     planned = {f"{s}_r{i:04d}.json": (s, i) for s in scenarios for i in range(1, repetitions + 1)}
     if available.keys() - planned.keys() or (not partial and available.keys() != planned.keys()):
         raise ValueError(f"Incomplete result grid: missing={len(planned.keys()-available.keys())}, "
@@ -130,11 +145,17 @@ def checkpoints(run, config, profile, *, partial=False):
             raise ValueError("Unexpected checkpoint link")
         item = json_read(path)
         scenario, rep = planned[name]
+        sample_seed = config["seed"] + rep * stride
+        missing_seed = sample_seed + indices[scenario]
         if (not isinstance(item, dict) or item.get("scenario") != scenario
                 or type(item.get("replicate")) is not int or item["replicate"] != rep
-                or type(item.get("sample_seed")) is not int or item["sample_seed"] != config["seed"] + rep*100
+                or type(item.get("sample_seed")) is not int or item["sample_seed"] != sample_seed
                 or (item.get("mechanism"), item.get("rate")) != scenarios[scenario]):
             raise ValueError(f"Invalid checkpoint identity or seed: {name}")
+        if streams or "missing_seed" in item or "mi_seed" in item:
+            for field, expected in (("missing_seed", missing_seed), ("mi_seed", missing_seed + offset)):
+                if type(item.get(field)) is not int or item[field] != expected:
+                    raise ValueError(f"Invalid checkpoint {field}: {name}")
         truth = item.get("truth")
         if not _finite(truth) or truths.setdefault(rep, truth) != truth:
             raise ValueError(f"Population truth differs or is missing: {name}")
@@ -152,7 +173,7 @@ def checkpoints(run, config, profile, *, partial=False):
         for row in rows:
             if (not _finite(row.get("truth")) or row["truth"] != truth
                     or row.get("status") not in ("ok", "failed")
-                    or any(k in row for k in ("scenario", "replicate", "sample_seed", "mechanism", "rate",
+                    or any(k in row for k in ("scenario", "replicate", "sample_seed", "missing_seed", "mi_seed", "mechanism", "rate",
                                                "sample_n", "population_n", "missing_fraction"))):
                 raise ValueError(f"Invalid result identity or status: {name}")
             if row["status"] == "failed":

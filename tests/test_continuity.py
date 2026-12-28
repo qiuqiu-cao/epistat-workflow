@@ -23,6 +23,8 @@ def native(tmp_path, monkeypatch):
 
     monkeypatch.setattr(loop.r_sandbox, "run_r_in_sandbox", runner)
     monkeypatch.setattr(core, "code_fingerprint", lambda: "test")
+    bindings["recalculation"] = "arithmetic.json"
+    core.json_write(tmp_path / bindings["recalculation"], {"mean": {"op": "mean", "column": "x"}})
     return bindings, calls
 
 

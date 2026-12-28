@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 from . import core, source_chain, tasks
 
@@ -25,6 +26,10 @@ def meets(x, y, tolerance, expect):
     if not all(number(v) for v in (x, y, tolerance)) or tolerance < 0 or expect not in EXPECTATIONS:
         raise ValueError("Invalid comparison or margin")
     a, b, margin = (Fraction(Decimal(str(v))) for v in (x, y, tolerance))
+    return _compare_exact(a, b, margin, expect)
+
+
+def _compare_exact(a, b, margin, expect):
     if expect in ("greater", "less"):
         return (a - b if expect == "greater" else b - a) > margin
     return (abs(a - b) <= margin) == (expect == "stable")
@@ -54,6 +59,80 @@ def interval_verdict(low, high, tolerance, expect):
     return left if left == right else None
 
 
+_SCALES = {
+    100: r"%|\bpercent(?:age)?\b|百分比|百分率|每(?:一)?百(?!万)",
+    1000: r"‰|\bper[\s-]+(?:mille|thousand)\b|千分比|千分率|每(?:一)?千(?!万)",
+    10000: r"‱|\bper ten thousand\b|万分比|万分率|每(?:一)?万",
+    100000: r"\bper hundred thousand\b|每十万",
+}
+# Capture the entire numeric expression first. A partial match can turn
+# "100 000" into "100" and reverse the direction of a comparison.
+_PER = re.compile(r"(?:每|\bper[ -]*)\s*(\d+(?:(?:\s*[.,]\s*|\s+)\d+)*(?:e[+-]?\d+|[km]\b)?)")
+_TIME = re.compile(r"(person|patient|人|\d+(?:\.\d+)?)[\s-]*(years?|months?|weeks?|days?|hours?|年|个月|月|周|天|日|小时)")
+_CHANGE = re.compile(r"相对变化|变动率|增长率|变化率|降幅|增幅|relative (?:change|increase|decrease|reduction)|"
+                     r"(?:%|percent(?:age)?) (?:change|increase|decrease|reduction)")
+
+
+def _unit_text(label):
+    label = unicodedata.normalize("NFKC", label).casefold()
+    label = re.sub(r"每\s*(\d+)\s*万", lambda m: "每" + str(int(m[1]) * 10000), label)
+    return re.sub(r"\d+(?:\.\d+)?\s*%\s*(?:ci\b|confidence|置信)", "", label)
+
+
+def _scale(label):
+    label = _unit_text(label)
+    if re.search(r"百分点|\bpercent(?:age)?[- ]points?\b", label):
+        return "points"
+    scales = {s for s, pattern in _SCALES.items() if re.search(pattern, label)}
+    for scale in _PER.findall(label):
+        if not re.fullmatch(r"[1-9]\d*|[1-9]\d{0,2}(?:[ ,]\d{3})+", scale):
+            raise ValueError("Unclear denominator grouping or scale")
+        value = int(scale.replace(",", "").replace(" ", ""))
+        if value not in _SCALES:
+            raise ValueError("Normalize the reported denominator in the protocol")
+        scales.add(value)
+    if len(scales) > 1:
+        raise ValueError("Ambiguous scales. Normalize units in the protocol.")
+    return next(iter(scales), None)
+
+
+def _dimensions(term):
+    # Normalize spelling, not time bases. A percentage change and an absolute risk differ.
+    label = _unit_text(term)
+    units = {"年": "year", "月": "month", "个月": "month", "周": "week", "日": "day", "天": "day", "小时": "hour"}
+    time = [("person" if amount in ("person", "patient", "人") else amount,
+             units.get(unit, unit.rstrip("s"))) for amount, unit in _TIME.findall(label)]
+    return bool(_CHANGE.search(label)), time
+
+
+def _conversion(row, fields):
+    terms = [fields.get(row[side], "") for side in ("left", "right")]
+    left, right = map(_scale, terms)
+    if left is not None and right is not None:
+        if _dimensions(terms[0]) != _dimensions(terms[1]):
+            raise ValueError("Clarify the estimand, observation window and denominator before comparing")
+        if "interval" in row:
+            for bound in ("lower", "upper"):
+                unit = _scale(fields[row["interval"][bound]])
+                if unit is not None and unit != left and not (left == 100 and unit == "points"):
+                    raise ValueError("Contrast interval and estimates have incompatible units")
+    if left == right:
+        return Fraction(1)
+    if not isinstance(left, int) or not isinstance(right, int):
+        raise ValueError("Incompatible or missing units. Specify comparable units on both sides.")
+    if "interval" in row:
+        # A contrast is defined on a common scale, never by subtracting unlike raw units.
+        raise ValueError("Normalize estimates before constructing the contrast interval.")
+    return Fraction(left, right)
+
+
+def observed_pair(row):
+    """Compare in left units. Keep raw values and exact conversion separate for audit."""
+    factor = Fraction(row.get("right_to_left_scale", "1"))
+    x, y = (Fraction(Decimal(str(row[k]))) for k in ("observed_left", "observed_right"))
+    return x, y * factor
+
+
 def comparison_signature(row, fields):
     """Include interval construction and meaning, never the observed values."""
     spec = row.get("interval")
@@ -73,7 +152,7 @@ def contradictions(report):
                 if group == "targets":
                     x, y = row["actual"], row["value"]
                 else:
-                    x, y = row["observed_left"], row["observed_right"]
+                    x, y = observed_pair(row)
                 failed.add((group, i, (x > y) - (x < y)))
     return failed
 
@@ -125,6 +204,7 @@ def validate(plan):
                     or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", row["right"])
                     or (not diagnostic and (row["right"] not in fields or row["right"] == row["left"]))):
                 raise ValueError("Invalid paired comparison")
+            _conversion(row, fields)
             if "interval" in row:
                 spec = row["interval"]
                 if (diagnostic or not isinstance(spec, dict) or set(spec) != {"lower", "upper", "basis"}
@@ -249,12 +329,20 @@ def blind_agreement(study, inputs, state, plan, output):
             "denominator": total, "different_or_missing": differences, "isolation": "UNVERIFIED"}
 
 
-def _compare(rows, left, right):
+def _compare(rows, left, right, fields=None):
     outcomes = []
     for row in rows:
         x, y = left[row["left"]], right[row["right"]]
-        matched = meets(x, y, row["tolerance"], row["expect"])
-        result = dict(row, observed_left=x, observed_right=y, consistent=matched)
+        factor = _conversion(row, fields) if fields is not None else Fraction(1)
+        if "right_to_left_scale" in row:
+            raise ValueError("Conversion is derived from declared fields")
+        result = dict(row, observed_left=x, observed_right=y)
+        if factor != 1:
+            result["right_to_left_scale"] = str(factor)
+            matched = _compare_exact(*observed_pair(result), Fraction(str(row["tolerance"])), row["expect"])
+        else:
+            matched = meets(x, y, row["tolerance"], row["expect"])
+        result["consistent"] = matched
         if "interval" in row:
             spec = row["interval"]
             low, high = left[spec["lower"]], left[spec["upper"]]
@@ -278,6 +366,8 @@ def public_row(kind, row):
             keys += ("interval", "observed_lower", "observed_upper", "point_consistent")
     else:
         raise ValueError("Unknown comparison type")
+    if kind in ("tests", "probe") and "right_to_left_scale" in row:
+        keys += ("right_to_left_scale",)
     return {key: row[key] for key in keys}
 
 
@@ -293,7 +383,7 @@ def assess(plan, output, diagnostic=None):
         actual = output[row["field"]]
         report["targets"].append(dict(row, actual=actual, consistent=_stable(actual, row["value"], row["tolerance"])))
     report["matched_targets"] = sum(t["consistent"] for t in report["targets"])
-    report["tests"] = _compare(plan.get("tests", []), output, output)
+    report["tests"] = _compare(plan.get("tests", []), output, output, plan["fields"])
     invalid = [i for i, row in enumerate(report["tests"]) if row.get("invalid_interval")]
     if invalid:
         report["invalid_intervals"] = invalid
@@ -310,7 +400,7 @@ def assess(plan, output, diagnostic=None):
         report["missing"] = sorted({t["right"] for t in probe["tests"] if not number(diagnostic.get(t["right"]))})
         if report["missing"]:
             return report
-        report["probe"] = _compare(probe["tests"], output, diagnostic)
+        report["probe"] = _compare(probe["tests"], output, diagnostic, plan["fields"])
     contradicted = any(t["consistent"] is False for t in report["tests"] + report["probe"])
     report["route"] = ("narrow_claim" if contradicted else "audit_reference" if discrepancy
                        else "inconclusive" if undecided else "challenge_transfer")

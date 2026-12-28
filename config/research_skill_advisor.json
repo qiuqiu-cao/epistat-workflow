@@ -57,11 +57,12 @@
       "id": "cnki-literature-review-skill",
       "fact": "chinese_literature",
       "stages": [
+        "idea",
         "literature"
       ],
       "relative_skill_path": "cnki-literature-review-skill/SKILL.md",
       "expected_sha256": "00cad010873d84537772483e34bb91a90d9668d83c642d0fad57d986950672db",
-      "purpose": "形成中文文献检索与证据核验方案。",
+      "purpose": "从选题开始查中文期刊、学位论文及同机制异名研究，核对最接近原件。",
       "planned_output": "记录真实检索式、获取状态、题录及论断位置。",
       "boundary": "CNKI不可用则记录未执行与缺口，不捏造记录或期刊收录。",
       "deduplication": "仅在需要中文文献时使用，避免重复英文检索。",

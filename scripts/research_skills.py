@@ -453,7 +453,8 @@ def _route_output_boundary(project: Path, study: str, output: Path) -> None:
 
 
 def route(project: Path, manifest: dict, stage: str, study: str, include: list[str] | None = None,
-          facts: list[str] | None = None) -> Path:
+          facts: list[str] | None = None, *, cycle: str | None = None,
+          international_only: bool = False) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", study):
         raise ValueError("Study must be a directory name, not a path")
     if not isinstance(stage, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", stage):
@@ -471,13 +472,27 @@ def route(project: Path, manifest: dict, stage: str, study: str, include: list[s
     unknown = set(conditions) - set(choices)
     if unknown:
         raise ValueError("Unknown condition for " + stage + ": " + ", ".join(sorted(unknown)))
-    # Local auxiliary skills are optional recommendations for explicit facts.
-    # Validate the complete advisor registry and requested facts before creating
-    # a packet; keep the existing five-argument API/behavior when no facts occur.
     advisor = None
-    if facts:
-        from research_skill_advisor import recommend
-        advisor = recommend(project, stage, facts)
+    bilingual = stage in {"idea", "literature"} and not international_only
+    if facts is not None and not isinstance(facts, list):
+        raise ValueError("Facts must be an array of registered fact names")
+    inferred = {fact: option for phase, option, fact in (
+        ("literature", "citation-api-audit", "citation_verification"),
+        ("experiment", "ccf-experiment-designer", "statistics_review"),
+        ("review", "ccf-integrity-auditor", "claim_verification"),
+    ) if phase == stage and option in conditions}
+    if bilingual:
+        inferred["chinese_literature"] = "bilingual prior-art check"
+    if facts or (inferred and (project / "config/research_skill_advisor.json").is_file()):
+        if __package__:
+            from .research_skill_advisor import recommend
+        else:
+            from research_skill_advisor import recommend
+        advisor = recommend(project, stage, [*(facts or []), *inferred], international_only=international_only)
+        for suggestion in advisor["suggestions"]:
+            fact = suggestion["fact"]
+            if fact in inferred and fact not in (facts or []):
+                suggestion["reason"] = "Stage route: " + inferred[fact]
     native_references = local_method_references(project, stage_config)
     selections = list(stage_config["sources"])
     for condition in conditions:
@@ -521,6 +536,23 @@ def route(project: Path, manifest: dict, stage: str, study: str, include: list[s
                      "workflow/manuscript/candidate.json", "workflow/manuscript/trace.json")
     inputs = []
     fs_study = filesystem_path(study_directory)
+    if cycle is not None:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", cycle):
+            raise ValueError("Expected an explicit simple idea cycle name")
+        prefix = f"protocol/idea_cycles/{cycle}/"
+        patterns = tuple(p for p in patterns if p not in ("protocol/initial_pool.json", "protocol/completed_cycle.json"))
+        pairs = [("initial_pool.json", "initial_pool.json")]
+        if stage in {"figures", "writing", "review"}:
+            pairs.append(("cycle_final.json", "completed_cycle.json"))
+        for selected_name, legacy_name in pairs:
+            relative = prefix + selected_name
+            selected_file = study_directory / relative
+            legacy = study_directory / "protocol" / legacy_name
+            if not independent_file(selected_file):
+                raise ValueError("Missing or aliased explicit cycle input")
+            if legacy.exists() and (not independent_file(legacy) or sha256(legacy) != sha256(selected_file)):
+                raise ValueError("Conflicting legacy and explicit cycle inputs")
+            patterns += (relative,)
     for pattern in patterns:
         for fs_input in sorted(fs_study.glob(pattern)):
             path = study_directory.joinpath(*fs_input.relative_to(fs_study).parts)
@@ -560,6 +592,11 @@ def route(project: Path, manifest: dict, stage: str, study: str, include: list[s
               "checks": stage_config["checks"], "sources": selected, "local_references": native_references, "inputs": inputs,
               "registry_sha256": registry_sha256,
               "policy": manifest["project_policy"]}
+    if cycle is not None:
+        packet["idea_cycle"] = cycle
+    if bilingual:
+        packet["domestic_search"] = {"execution_status": "planned", "evidence": "UNVERIFIED",
+                                     "skill": "cnki-literature-review-skill", "import": "radar check-overlap --cnki"}
     if advisor is not None:
         packet["skill_advisor"] = advisor
     # Packet directories are new. Exclusive file creation rejects existing file
@@ -581,8 +618,11 @@ def route(project: Path, manifest: dict, stage: str, study: str, include: list[s
         lines += ["", f"## Native {stage}-method references", ""]
         for item in native_references:
             lines += [f"- [{Path(item['path']).name}]({Path(item['path']).as_posix()}) -- SHA-256 `{item['sha256']}`"]
+    if bilingual:
+        lines += ["", "先查中文与外文的同机制、相反发现和最接近原件。使用知网检索技能并保存真实访问范围。"
+                  "按 docs/discovery.md 将中文线索并入 radar check-overlap --cnki。受阻时保留缺口。"]
     if advisor is not None:
-        lines += ["", "## 按明确任务事实建议的辅助技能", "",
+        lines += ["", "## 按阶段与任务事实建议的辅助技能", "",
                   "以下只是待判断的计划，不代表已阅读、使用、联网、上传资料或完成研究；实际使用须记录读源和成果。"]
         if not advisor["suggestions"]:
             lines.append("- 此阶段的给定事实没有匹配项；继续使用既有阶段主方法。")
@@ -613,9 +653,11 @@ def main() -> int:
     install.add_argument("--source")
     sub.add_parser("curate", help="Keep verified allowlisted resources and prepare recovery copies")
     handoff = sub.add_parser("route")
+    handoff.add_argument("--cycle", help="Explicit idea cycle, never inferred from recency")
     handoff.add_argument("--stage", required=True)
     handoff.add_argument("--study", required=True)
     handoff.add_argument("--with", dest="include", action="append", default=[], help="Conditional method group; repeatable")
+    handoff.add_argument("--international-only", action="store_true")
     handoff.add_argument("--fact", action="append", default=[], help="Explicit task fact for optional installed skill advice; repeatable")
     args = parser.parse_args()
     try:
@@ -635,7 +677,7 @@ def main() -> int:
         elif args.command == "route":
             if args.stage not in manifest["stages"]:
                 raise ValueError("Stage must be one of " + ", ".join(manifest["stages"]))
-            output = route(ROOT, manifest, args.stage, args.study, args.include, facts=args.fact)
+            output = route(ROOT, manifest, args.stage, args.study, args.include, facts=args.fact, cycle=args.cycle, international_only=args.international_only)
             print(json.dumps({"packet": str(output)}, ensure_ascii=True))
         else:
             for source in manifest["sources"]:

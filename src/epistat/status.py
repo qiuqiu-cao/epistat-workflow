@@ -131,7 +131,7 @@ def format_status(report):
         lines.append(f"\n{scope['scope']}：{counts}")
         if "research" in scope:
             dry = scope["research"]
-            lines.append(f"  干实验 [{dry['status']}] 通过复核 {dry['checked_cases']} / 已建账 {dry['case_ledgers']}。"
+            lines.append(f"  干实验 [{dry['status']}] 已登记复核 {dry['checked_cases']} / 已建账 {dry['case_ledgers']}。"
                          f"本地材料 [{dry['saved_packet']}]")
             for row in dry["actions"]:
                 lines.append(f"  下一步 {row['case']}  {row['action']}")

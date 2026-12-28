@@ -98,6 +98,12 @@ def main(argv: list[str] | None = None) -> int:
         pytest_cmd = [
             py, "-m", "pytest", "-q",
             "tests/test_contracts.py",
+            "tests/test_competition.py",
+            "tests/test_selection_decisions.py",
+            "tests/test_empirical_path.py",
+            "tests/test_paper_workshop.py",
+            "tests/test_paper_review.py",
+            "tests/test_research_assurance.py",
             "tests/test_source_refresh.py",
             "tests/test_decision_intervals.py",
             "tests/test_architecture_guards.py",
