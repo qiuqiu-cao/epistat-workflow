@@ -25,6 +25,10 @@ WRITING_TESTS = (
     "tests/test_estimand_audit.py::test_compact_han_contrast_direction",
     "tests/test_estimand_audit.py::test_compact_contrast_metadata_and_word_boundaries",
     "tests/test_estimand_audit.py::test_free_prose_is_never_automatically_verified",
+    "tests/test_estimand_audit.py::test_named_risk_comparison",
+    "tests/test_estimand_audit.py::test_named_risk_screen_scope",
+    "tests/test_estimand_audit.py::test_named_risk_sentence_boundaries",
+    "tests/test_estimand_audit.py::test_named_risk_subject_and_soft_wrapping",
     "tests/test_estimand_audit.py::test_check_exact_artifacts_before_closing",
     "tests/test_estimand_audit.py::test_report_both_populations_but_check_the_final_one",
     "tests/test_estimand_audit.py::test_projection_and_round_isolation",
@@ -108,7 +112,7 @@ def writing():
         )
         cases = ElementTree.parse(report).findall(".//testcase")
     passed = sum(all(c.find(tag) is None for tag in ("failure", "error", "skipped")) for c in cases)
-    return {"ok": process.returncode == 0 and len(cases) == passed and passed >= 33,
+    return {"ok": process.returncode == 0 and len(cases) == passed and passed >= 45,
             "exit": process.returncode, "passed": passed, "total": len(cases)}
 
 

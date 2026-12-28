@@ -160,6 +160,33 @@ def paragraphs(text: str) -> list[Paragraph]:
     return result
 
 
+def _risk_direction_text(body: str, target: dict) -> str:
+    """Read a literal reference-first RR sentence in the direction of its contrast."""
+    contrast, reference = target.get("contrast"), target.get("reference")
+    if target.get("measure") != "RR" or not isinstance(contrast, str) or not isinstance(reference, str):
+        return body
+    groups = re.split(r"\s+(?:versus|vs\.?)\s+|(?<=[\u3400-\u9fff])\s*vs\.?\s*(?=[\u3400-\u9fff])",
+                      contrast.strip(), flags=re.I)
+    if len(groups) != 2 or groups[1] != reference.strip() or groups[0] == groups[1]:
+        return body
+    if any(not re.fullmatch(r"[\w ()（）-]+", group) for group in groups):
+        return body
+    # Only a complete statement naming both groups. Keep other cues in the same
+    # document and never rewrite the text shown to a reviewer.
+    exposed, ref = map(re.escape, groups)
+    sentence = re.compile(
+        rf"{ref}\s*(?:的\s*)?风险\s*(高于|低于)\s*{exposed}(?:\s*(?:的\s*)?风险)?")
+    # A single Markdown line break can precede a qualifier or continue a question.
+    parts = re.split(r"([。！？!?]|\.(?=\s|$)|\n[^\S\n]*\n)", body.replace("\r\n", "\n"))
+    for index in range(0, len(parts), 2):
+        if index + 1 < len(parts) and parts[index + 1] in {"？", "?"}:
+            continue
+        match = sentence.fullmatch(parts[index].strip())
+        if match:
+            parts[index] = "低于" if match[1] == "高于" else "高于"
+    return "".join(parts)
+
+
 def estimate_conflicts(body, target, estimate):
     """Conservative screen for a single-estimate brief. Full prose needs a separate reviewer."""
     measure = target.get("measure")
@@ -173,11 +200,12 @@ def estimate_conflicts(body, target, estimate):
                                or re.search(r"\b" + phrase + r"s?\b", body, re.I)):
             errors.append("Check effect measure against " + measure)
     if measure != "PROPORTION":
+        direction_text = _risk_direction_text(body, target)
         null = 1 if measure in {"OR", "HR", "RR", "PR", "IRR"} else 0
         for direction, pattern in ((1, r"\b(?:higher|increased|greater)\b|升高|增加|高于"),
                                    (-1, r"\b(?:lower|decreased|smaller)\b|降低|减少|低于")):
-            if (estimate - null) * direction <= 0 and re.search(pattern, body, re.I):
-                if re.search(pattern, re.sub(r"\b(?:lower|upper) confidence bound", "", body, flags=re.I), re.I):
+            if (estimate - null) * direction <= 0 and re.search(pattern, direction_text, re.I):
+                if re.search(pattern, re.sub(r"\b(?:lower|upper) confidence bound", "", direction_text, flags=re.I), re.I):
                     errors.append("Check direction and reference category against the bound estimate")
     return errors
 
